@@ -1,0 +1,57 @@
+% Same model as ua_model_ar.model, but the numbers are now named parameters.
+% Calibration = choosing the values of these parameters (see a03_calibrate.m)
+
+%% List of Variables
+!transition_variables
+
+'Headline CPI'                  l_cpi
+'Headline Inflation, q-o-q'     dl_cpi
+'CB Policy Rate'                i_pol
+i_pol_neutral
+i_pol_gap
+
+%% List of Shocks
+!transition_shocks
+
+'CPI Discrepancy'               res_dl_cpi
+'Policy Rate'                   res_i_pol
+
+%% List of Parameters
+!parameters
+
+rho_cpi        % inflation persistence
+c_gap          % effect of the policy rate gap on inflation
+rho_pol        % policy rate smoothing
+c_pi           % reaction of the policy rate to inflation
+ss_cpi         % inflation target
+ss_i_neutral   % neutral policy rate
+
+!transition_equations
+
+% PHILLIPS CURVE
+dl_cpi          = rho_cpi*dl_cpi{-1} + (1-rho_cpi)*ss_cpi - c_gap*i_pol_gap{-1} + res_dl_cpi;
+dl_cpi          = 4*(l_cpi - l_cpi{-1});
+
+% POLICY RATE
+i_pol           = rho_pol*i_pol{-1} + (1-rho_pol)*(i_pol_neutral + c_pi*(dl_cpi-ss_cpi)) + res_i_pol;
+i_pol           = i_pol_neutral + i_pol_gap;
+i_pol_neutral   = ss_i_neutral;
+
+%% Logs
+!transition_variables
+cpi
+
+!log_variables
+cpi
+
+!transition_equations
+l_cpi       = 100*log(cpi);
+
+%% Data
+!measurement_variables
+CPI
+I_POL
+
+!measurement_equations
+CPI         = cpi;
+I_POL       = i_pol;

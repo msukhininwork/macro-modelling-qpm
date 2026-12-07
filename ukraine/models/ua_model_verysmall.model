@@ -1,0 +1,148 @@
+ % NBU QPM Model, April 2020
+
+% List of Endogenous Variables
+% variables with "l" prefix stand for 100*log(variable)
+% variables with "dl" prefix give annualized q-o-q growth rates
+% variables with "d4l" prefix provide y-o-y growth rates
+% variables with "i" and "r" prefixes are in percentage points
+% variables with "e" prefix means expected values
+% variables with "q" in name are in real
+
+%% List of Variables
+!transition_variables
+% Real Sector 
+'Real GDP'                      l_gdp
+'Real GDP Trend'                l_gdp_tnd
+'Real GDP Trend Growth, q-o-q'  dl_gdp_tnd
+'Real GDP Gap'                  l_gdp_gap
+
+% Phillips Curves
+'Headline CPI'                  l_cpi
+'Headline Inflation, q-o-q'     dl_cpi
+'Headline Inflation, y-o-y'     d4l_cpi
+
+'CB Policy Rate'                i_pol
+'Neutral Policy Rate'           i_pol_neutral
+'Short-Term Real Rate'          r_cb_ref
+'Real Neutral Rate'             r_cb_ref_tnd
+'Real Neutral Rate'             r_cb_ref_gap
+'Sovereign Risk Premium'        prem_uip
+'UAH/USD Nom. ER'               l_uah_usd
+dl_uah_usd
+'REER'                          l_reer
+'REER Trend'                    l_reer_tnd
+'REER Trend Growth, q-o-q'      dl_reer_tnd
+'REER Gap'                      l_reer_gap
+dl_reer
+l_cpiw
+dl_cpiw
+i_w
+
+%
+%% List of Shocks
+!transition_shocks
+
+% Real Sector Shocks
+'GDP Gap'                       res_l_gdp_gap
+'GDP Trend'                     res_dl_gdp_tnd
+'CPI Discrepancy'               res_dl_cpi
+'Policy Rate'                   res_i_pol
+'Sovereign Risk Premium'        res_prem_uip
+'UAH/USD'                       res_l_uah_usd
+'REER Trend'                    res_dl_reer_tnd
+res_dl_cpiw
+res_i_w
+res_r_cb_ref_tnd
+
+%
+%% List of Parameters
+!parameters
+
+
+%% List of Equations
+!transition_equations
+
+% Small model
+
+% IS CURVE
+l_gdp_gap       = 0.55*l_gdp_gap{-1} + 0.1*(l_reer_gap - r_cb_ref_gap) + res_l_gdp_gap;
+dl_gdp_tnd      = 0.8*dl_gdp_tnd{-1} + 0.2*4 + res_dl_gdp_tnd;
+l_gdp           = l_gdp_tnd + l_gdp_gap;
+dl_gdp_tnd      = 4*(l_gdp_tnd-l_gdp_tnd{-1});
+
+% PHILLIPS CURVE
+dl_cpi          = 0.35*dl_cpi{-1} + 0.2 * 5 + 0.45*dl_cpi{+1} ...
+                + 0.2*l_gdp_gap + 0.2*l_reer_gap + res_dl_cpi;
+dl_cpi          = 4*(l_cpi - l_cpi{-1});
+d4l_cpi         = l_cpi - l_cpi{-4};
+
+% POLICY RATE
+i_pol        = 0.8*i_pol{-1}...
+                + 0.2*(i_pol_neutral + 2.5*(d4l_cpi-5) + 0.4*l_gdp_gap)...
+                + res_i_pol;
+r_cb_ref        = i_pol - d4l_cpi{+3};
+i_pol_neutral   = r_cb_ref_tnd + d4l_cpi{+3};
+r_cb_ref        = r_cb_ref_tnd + r_cb_ref_gap;
+r_cb_ref_tnd    = 0.9*r_cb_ref_tnd{-1} + 0.1*4 + res_r_cb_ref_tnd;
+
+% EXCHANGE RATE
+l_uah_usd       = l_uah_usd{+1} + (i_w - i_pol + prem_uip)/4 ...
+                + res_l_uah_usd;
+dl_uah_usd      = 4*(l_uah_usd-l_uah_usd{-1});
+prem_uip        = 0.7*prem_uip{-1} + 0.3*5 + res_prem_uip;
+
+% FOREIGN
+i_w             = 0.8*i_w{-1} + 0.2*3 + res_i_w;
+dl_cpiw         = 4*(l_cpiw-l_cpiw{-1});
+dl_cpiw         = 0.7*dl_cpiw{-1} + 0.3*3 + res_dl_cpiw;
+
+% REER
+l_reer          = l_uah_usd + l_cpiw - l_cpi;
+dl_reer         = 4*(l_reer - l_reer{-1});
+dl_reer_tnd     = 0.8*dl_reer_tnd{-1} + 0.2*(-1) + res_dl_reer_tnd;
+l_reer          = l_reer_tnd + l_reer_gap;
+dl_reer_tnd     = 4*(l_reer_tnd - l_reer_tnd{-1});
+
+
+%% Logs
+!transition_variables
+gdp
+cpi
+uah_usd
+
+!log_variables
+gdp
+cpi
+uah_usd
+
+!transition_equations
+l_gdp       = 100*log(gdp);
+l_cpi       = 100*log(cpi);
+l_uah_usd   = 100*log(uah_usd);
+
+%% Data
+!measurement_variables
+L_GDP
+L_CPI
+I_POL
+PREM_UIP
+L_UAH_USD
+L_CPIW
+I_W
+
+%L_GDP_TND
+%R_CB_REF_TND
+%DL_REER_TND
+
+!measurement_equations
+L_GDP         = l_gdp;
+L_CPI         = l_cpi;
+I_POL       = i_pol;
+PREM_UIP    = prem_uip;
+L_UAH_USD     = l_uah_usd;
+L_CPIW      = l_cpiw;
+I_W         = i_w;
+
+%L_GDP_TND   = l_gdp_tnd;
+%R_CB_REF_TND= r_cb_ref_tnd;
+%DL_REER_TND = dl_reer_tnd;

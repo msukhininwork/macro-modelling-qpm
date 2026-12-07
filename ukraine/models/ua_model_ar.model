@@ -1,0 +1,46 @@
+%% List of Variables
+!transition_variables
+
+'Headline CPI'                  l_cpi
+'Headline Inflation, q-o-q'     dl_cpi
+'CB Policy Rate'                i_pol
+i_pol_neutral
+i_pol_gap
+
+%% List of Shocks
+!transition_shocks
+
+'CPI Discrepancy'               res_dl_cpi
+'Policy Rate'                   res_i_pol
+
+!transition_equations
+
+% AR model
+
+% PHILLIPS CURVE
+dl_cpi          = 0.8*dl_cpi{-1} + 0.2*5 - 0.2*i_pol_gap{-1} + res_dl_cpi;
+dl_cpi          = 4*(l_cpi - l_cpi{-1});
+
+% POLICY RATE
+i_pol        = 0.8*i_pol{-1} + 0.2*(i_pol_neutral + 2.5*(dl_cpi-5)) + res_i_pol;
+i_pol       = i_pol_neutral + i_pol_gap;
+i_pol_neutral = 8;
+
+%% Logs
+!transition_variables
+cpi
+
+!log_variables
+cpi
+
+!transition_equations
+l_cpi       = 100*log(cpi);
+
+%% Data
+!measurement_variables
+CPI
+I_POL
+
+!measurement_equations
+CPI         = cpi;
+I_POL       = i_pol;
