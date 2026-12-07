@@ -51,6 +51,15 @@ for col, lab in hdr.items():
         gdp[pd.Period(f"{2000 + int(yy)}Q{q}")] = float(row[col])
 gdp_nsa = pd.Series(gdp).sort_index()
 
+# 2026Q3 is not yet in the quarterly file: until Geostat publishes it, use the mean of its monthly
+# rapid estimates (y-o-y) applied to 2025Q3. The official quarterly number replaces this automatically.
+EST_Q = pd.Period("2026Q3")
+if EST_Q not in gdp_nsa.index:
+    rapid = pd.read_csv(RAW + "geostat_rapid_estimates_2026q3.csv")
+    growth = rapid["gdp_growth_yoy_pct"].mean()
+    gdp_nsa.loc[EST_Q] = gdp_nsa[EST_Q - 4] * (1 + growth / 100)
+    print(f"GDP {EST_Q}: estimate from Geostat rapid estimates, y-o-y {growth:.2f}%")
+
 # CPI: Geostat, 2010 = 100, monthly (first sheet = Georgia)
 c = pd.read_excel(RAW + "geostat_cpi_2010_100.xlsx", header=None)
 c = c[pd.to_numeric(c[0], errors="coerce").between(1990, 2100)]
