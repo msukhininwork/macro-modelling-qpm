@@ -1,6 +1,6 @@
 # Macroeconomic Modelling (KSE, 2026/27): team QPM projects
 
-Команда: Mykola Sukhinin (@msukhininwork), @myaremenko-1, @yuliiapalamarchuk
+Команда: Mykola Sukhinin (@msukhininwork, роль A — дані), @myaremenko-1, @yuliiapalamarchuk
 
 Два проєкти по 25 балів, одна модель і одні скрипти IRIS (a00–a05 з папки курсу 03_new):
 
