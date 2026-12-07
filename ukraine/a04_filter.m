@@ -15,9 +15,9 @@ db.L_UAH_USD = 100*log(db.UAH_USD);
 
 % Ranges used in this and the next script
 firstHist = qq(2010,1);
-lastHist  = qq(2023,4);   % last quarter of history; later rows of the file are not used
+lastHist  = qq(2026,3);   % last quarter of history (data updated to 2026Q3, see ukraine/data/README.md)
 firstFore = lastHist + 1;
-lastFore  = qq(2026,4);
+lastFore  = qq(2029,4);   % 13 quarters ahead, to the end of 2029
 
 % Kalman filter: estimates the unobserved variables (trends, gaps, shocks) from the observed data
 [~, filtdb] = filter(m, db, firstHist:lastHist, 'std', get(m, 'std'), 'relative', false);
