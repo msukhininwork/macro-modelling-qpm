@@ -1,0 +1,23 @@
+period,value,source
+2021-03,8.50,missing in IMF IFS; NBG MPR Q4 2026 charts sheet 2.2.4: end-2021Q1 = 8.5
+2025-03,8.00,NBG MPR Q4 2026 charts sheet 2.2.4 (8.0 every quarter 2025Q1-2026Q1); NBG MPC decisions 2025
+2025-04,8.00,same
+2025-05,8.00,same
+2025-06,8.00,same
+2025-07,8.00,same
+2025-08,8.00,same
+2025-09,8.00,same
+2025-10,8.00,same; civil.ge: rate kept at 8% in October 2025
+2025-11,8.00,same
+2025-12,8.00,same
+2026-01,8.00,same
+2026-02,8.00,same
+2026-03,8.00,same
+2026-04,8.00,same
+2026-05,8.25,NBG MPC 06.05.2026 raised the rate to 8.25% (mpc-eng-060526); sheet 2.2.4: 2026Q2 = 8.25
+2026-06,8.25,same
+2026-07,8.25,NBG kept 8.25% (Jul 2026)
+2026-08,8.25,same
+2026-09,8.25,NBG kept 8.25% (09.09.2026); sheet 2.2.4: 2026Q3 = 8.25
+2026-10,8.25,NBG kept 8.25% (21.10.2026)
+2026-11,8.25,same

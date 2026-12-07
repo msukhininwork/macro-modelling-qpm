@@ -1,0 +1,17 @@
+date,moodys_rating,default_spread_pct,source_file
+2011-01,Ba3,3.25,archives/ctryprem10.xls
+2012-01,Ba3,3.25,archives/ctryprem11.xls
+2013-01,Ba3,3.25,archives/ctryprem12.xls
+2014-01,Ba3,3.6,archives/ctryprem13.xls
+2015-01,Ba3,3.6,archives/ctryprem14.xls
+2016-01,Ba3,4.04,archives/ctryprem15.xls
+2017-01,Ba3,4.158,archives/ctryprem16.xls
+2018-01,Ba2,3.08,archives/ctryprem17.xls
+2019-01,Ba2,3.39,archives/ctryprem18.xls
+2020-01,Ba2,2.512,archives/ctryprem19.xls
+2021-01,Ba2,2.655,archives/ctryprem20.xls
+2022-01,Ba2,2.556,archives/ctryprem21.xlsx
+2023-01,Ba2,3.681,archives/ctryprem22.xls
+2024-01,Ba2,3.278,archives/ctryprem23.xlsx
+2025-01,Ba2,2.98,archives/ctryprem24.xls
+2026-01,Ba2,2.557,datasets/ctryprem.xlsx
