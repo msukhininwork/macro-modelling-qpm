@@ -117,3 +117,26 @@ chk["gdp_yoy"] = 100 * (chk.GDP / chk.GDP.shift(4) - 1)
 chk["cpi_yoy"] = 100 * (chk.CPI / chk.CPI.shift(4) - 1)
 print("saved", OUT)
 print(chk.loc["2023Q3":].round(2).to_string())
+
+# --- Food and fuel blocks (added 14.12.2026) --------------------------------------------------------------
+# CPI_FOOD  CPI food and non-alcoholic beverages (COICOP 01), end of quarter, not seasonally adjusted
+# CPI_FUEL  CPI transport (COICOP 07) as fuel proxy: the API has no separate fuel index, and fuel is the bulk of 07
+# BRENT     Brent, USD per barrel, quarterly average (FRED POILBREUSDM)
+# Both CPI indices start at 2007Q1 = CPI of that quarter in this file (so levels are comparable); empty before 2007.
+ft = pd.read_csv(RAW + "ukrstat_cpi_food_transport_monthly.csv")
+ft.index = pd.PeriodIndex(ft.month, freq="M")
+out = pd.read_csv(OUT, index_col=0)
+out.index = pd.PeriodIndex(out.index, freq="Q")
+for col, src in [("CPI_FOOD", "food_mom_pct"), ("CPI_FUEL", "transport_mom_pct")]:
+    i = (1 + ft[src] / 100).cumprod()
+    e = i[i.index.month % 3 == 0]
+    e.index = e.index.asfreq("Q")
+    out[col] = (e / e[pd.Period("2007Q1")] * out.loc["2007Q1", "CPI"]).reindex(out.index)
+b = pd.read_csv(RAW + "fred_brent_monthly.csv")
+b = pd.Series(b.POILBREUSDM.values, index=pd.PeriodIndex(pd.to_datetime(b.observation_date), freq="M"))
+out["BRENT"] = b.groupby(b.index.asfreq("Q")).mean().reindex(out.index)
+out.index = [str(p) for p in out.index]
+out.index.name = "Variables ->"
+out.round(4).to_csv(OUT)
+o = out.copy(); o.index = pd.PeriodIndex(o.index, freq="Q")
+print((100 * (o[["CPI", "CPI_FOOD", "CPI_FUEL"]] / o[["CPI", "CPI_FOOD", "CPI_FUEL"]].shift(4) - 1)).join(o.BRENT).loc["2025Q1":].round(1).to_string())
