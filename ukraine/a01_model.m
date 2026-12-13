@@ -22,11 +22,25 @@ p.a1 = 0.55;   % persistence of the output gap
 p.a2 = 0.10;   % real monetary conditions (REER gap minus real rate gap)
 p.a3 = 0.50;   % export gap: half of lost export revenue hits value added
 
-% --- Phillips curve -------------------------------------------------------------
+% --- Inflation: core, food, fuel (transport) ------------------------------------
+% Basket weights (Ukrstat CPI weights): food and non-alcoholic beverages ~42% (2024),
+% transport ~10% (OPEN: role A to confirm from the Ukrstat 2024 weight table)
+p.w_food = 0.42;
+p.w_fuel = 0.10;
+% Core: demand-driven (class model values)
 p.b1 = 0.35;   % inertia (backward-looking expectations)
 p.b2 = 0.45;   % forward-looking expectations; anchor weight = 1 - b1 - b2 = 0.2
 p.b3 = 0.20;   % output gap
 p.b4 = 0.20;   % REER gap (import costs)
+% Food: supply-driven, more inertia, weak demand effect (NBU QPM table 2: 0.4 / 0.55 / 0.1 / 0.05)
+p.f1 = 0.40;   % inertia
+p.f2 = 0.45;   % expectations; anchor = 0.15
+p.f3 = 0.10;   % output gap: half of core, food demand is inelastic
+p.f4 = 0.10;   % REER gap: food is partly tradable (exports and imports of grain, oil, sugar)
+% Fuel (transport CPI): imported, fast pass-through (NBU QPM table 2: 0.3 / 0.4 / import 0.3 / 0.04)
+p.o1 = 0.30;   % inertia
+p.o2 = 0.40;   % expectations; weight of oil in hryvnias = 1 - o1 - o2 = 0.3
+p.o3 = 0.04;   % output gap: almost no demand effect
 
 % --- Policy rule ------------------------------------------------------------------
 p.c1 = 0.8;    % smoothing
@@ -45,15 +59,10 @@ p.rho_x        = 0.5;  % export gap fades in about 3 quarters once ports reopen
 % --- Export channel in UIP ---------------------------------------------------
 p.e_x = 0.2;   % 1 pp of GDP less exports -> 0.2% weaker hryvnia per quarter
 
-% --- World food and oil prices (homework 2, class 09) ------------------------
-p.ss_dl_rfood_tnd = 0;     % no long-run change in the real food price (2004Q1 ~ 2019Q4)
-p.ss_dl_roil_tnd  = 0;     % same assumption for oil
-p.c_food          = 0.10;  % food ~42% of the CPI basket (Ukrstat 2024), pass-through partial
-p.c_oil           = 0.05;  % fuel ~4.4% of the basket, but oil also enters transport and production costs
-p.rho_rfood_gap   = 0.8;
-p.rho_roil_gap    = 0.8;
-p.rho_rfood_tnd   = 0.8;
-p.rho_roil_tnd    = 0.8;
+% --- World oil price (class 09 block) -----------------------------------------
+p.ss_dl_roil_tnd = 0;     % no long-run change in the real oil price
+p.rho_roil_gap   = 0.8;
+p.rho_roil_tnd   = 0.8;
 
 % The export gap is a scenario-only variable: the filter must not use it
 p.std_res_x_gap = 0;
@@ -78,9 +87,10 @@ expect = struct( ...
     'l_reer_gap',   0, ...
     'r_cb_ref_gap', 0, ...
     'x_gap',        0, ...
-    'l_rfood_gap',  0, ...
+    'dl_cpi_core',  p.ss_dl_cpi_tar, ...
+    'dl_cpi_food',  p.ss_dl_cpi_tar, ...
+    'dl_cpi_fuel',  p.ss_dl_cpi_tar, ...
     'l_roil_gap',   0, ...
-    'dl_pfood',     p.ss_dl_rfood_tnd + p.ss_dl_cpiw, ...
     'dl_poil',      p.ss_dl_roil_tnd + p.ss_dl_cpiw);
 names = fieldnames(expect);
 expected = cellfun(@(v) expect.(v), names);

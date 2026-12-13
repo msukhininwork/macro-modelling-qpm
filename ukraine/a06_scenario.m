@@ -14,10 +14,9 @@ mode = 'shocks';                      % 'shocks' = plan of the team (separate sh
 gapTarget  = -1.8;    % average output gap vs base in 2027Q3-Q4, pp (NBU: -0.9% of 2026 GDP)
 gdpShock   = -1.0;    % starting value; rescaled below to hit gapTarget
 premShock  = 1.5;     % risk premium, pp a year, each quarter of the blockade
-cpiShock   = 0;       % food prices (0: grain stayed home, but energy and logistics outweighed)
+foodShock  = 0;       % food inflation, pp a year (0: grain stayed home, but energy and logistics outweighed)
 calibrate  = true;    % rescale gdpShock so that the output gap hits gapTarget
-worldFood  = 0;       % optional: world real food price gap, % (Ukraine is a large grain exporter,
-                      % so a blockade can lift world prices; 2022: FAO index up ~20%)
+oilShock   = 0;       % optional: real oil price gap, % (attacks on refineries, world prices)
 
 % mode 'export'
 exportShock = -2.5;   % pp of GDP, annualised: about $2.5bn per half-year lost (NBU, 30.07.2026)
@@ -28,8 +27,8 @@ base = runScenario(m, h, rngF, struct());
 
 switch mode
     case 'shocks'
-        sh = struct('res_l_gdp_gap', gdpShock, 'res_prem_uip', premShock, 'res_dl_cpi', cpiShock);
-        if worldFood ~= 0, sh.res_l_rfood_gap = worldFood; end
+        sh = struct('res_l_gdp_gap', gdpShock, 'res_prem_uip', premShock, 'res_dl_cpi_food', foodShock);
+        if oilShock ~= 0, sh.res_l_roil_gap = oilShock; end
         if calibrate
             % Linear model: response to the GDP shock alone, then solve for its size
             one  = runScenario(m, h, rngF, struct('res_l_gdp_gap', 1), shockRange);
@@ -45,9 +44,9 @@ end
 scen = runScenario(m, h, rngF, sh, shockRange);
 
 % --- Differences scenario - base ------------------------------------------------
-list  = {'l_gdp_gap', 'd4l_cpi', 'i_pol', 'dl_uah_usd', 'prem_uip', 'l_reer_gap'};
+list  = {'l_gdp_gap', 'd4l_cpi', 'i_pol', 'dl_uah_usd', 'd4l_cpi_food', 'd4l_cpi_fuel'};
 names = {'Output gap, % of potential', 'Inflation, % y-o-y', 'Policy rate, %', ...
-         'UAH/USD, % q-o-q annualised', 'Risk premium, pp', 'REER gap, % (+ = weaker UAH)'};
+         'UAH/USD, % q-o-q annualised', 'Food inflation, % y-o-y', 'Fuel (transport) inflation, % y-o-y'};
 diffdb = struct();
 for i = 1:numel(list), diffdb.(list{i}) = scen.(list{i}) - base.(list{i}); end
 diffdb.uah_usd_pct = 100*(exp((scen.l_uah_usd - base.l_uah_usd)/100) - 1);   % level, %

@@ -11,16 +11,18 @@ fc = dbextend(h, s);                       % history followed by the forecast
 
 % --- Annual numbers for the comparison with the NBU (role A) ----------------------
 years = 2026:2029;
-tab = zeros(numel(years), 4);
+tab = zeros(numel(years), 6);
 for k = 1:numel(years)
     y = years(k);
     tab(k,1) = fc.d4l_cpi(qq(y,4));                                  % Dec y-o-y (CPI is end-of-quarter)
     tab(k,2) = mean(fc.l_gdp(qq(y,1):qq(y,4))) - mean(fc.l_gdp(qq(y-1,1):qq(y-1,4)));   % annual growth
     tab(k,3) = fc.i_pol(qq(y,4));                                    % policy rate, Q4 average
     tab(k,4) = exp(mean(fc.l_uah_usd(qq(y,1):qq(y,4)))/100);         % UAH/USD, annual average
+    tab(k,5) = fc.d4l_cpi_food(qq(y,4));                             % food inflation, Dec
+    tab(k,6) = fc.d4l_cpi_fuel(qq(y,4));                             % fuel (transport) inflation, Dec
 end
 annual = array2table(round(tab, 2), 'RowNames', cellstr(string(years)), ...
-    'VariableNames', {'Inflation_Dec_yoy', 'GDP_growth', 'Policy_rate_Q4', 'UAH_USD_avg'});
+    'VariableNames', {'Inflation_Dec_yoy', 'GDP_growth', 'Policy_rate_Q4', 'UAH_USD_avg', 'Food_infl_Dec', 'Fuel_infl_Dec'});
 disp(annual);
 % NBU Inflation Report, October 2026: inflation 12.5 / 7.3 / 5.0, GDP -0.4 / +0.4 / +2.2 (2026-28)
 
