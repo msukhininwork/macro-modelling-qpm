@@ -15,6 +15,10 @@ d.PREM_UIP  = raw.PREM_UIP;     % empty from 2024Q1: the filter estimates it fro
 d.I_POL     = raw.I_POL;
 d.L_CPIW    = raw.L_CPIW;       % already 100*log in the file
 d.I_W       = raw.I_W;
+% World food (FAO food price index) and oil (Brent) prices in USD, quarterly averages.
+% Columns FOOD_USD and OIL_USD are added by role A; until then the filter treats them as missing.
+if isfield(raw, 'FOOD_USD'), d.L_PFOOD = 100*log(raw.FOOD_USD); else, d.L_PFOOD = Series(qq(2004,1):qq(2026,3), NaN); end
+if isfield(raw, 'OIL_USD'),  d.L_POIL  = 100*log(raw.OIL_USD);  else, d.L_POIL  = Series(qq(2004,1):qq(2026,3), NaN); end
 
 % Ranges used in this and all later scripts
 firstHist = qq(2010,1);

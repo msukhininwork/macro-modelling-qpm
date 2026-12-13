@@ -1,6 +1,6 @@
 % QPM for Ukraine, team project 1 (base forecast to 2029Q4 + blockade scenario)
 % Built on the class 09 base model (blocks 1-5) with all coefficients as named
-% parameters, plus one extension: an export gap x_gap that hits demand and the
+% parameters, the world food (homework 2) and oil (class 09) price blocks, plus one extension: an export gap x_gap that hits demand and the
 % exchange rate at the same time (as the terms-of-trade term in the NBU QPM,
 % Grui & Vdovychenko 2019, eq. 1 and 5).
 % Parameter values are set in a01_model.m; see models/README.md for the table.
@@ -34,6 +34,18 @@
 'REER Trend Growth'             dl_reer_tnd
 'REER Gap'                      l_reer_gap
 'Export Gap, % of GDP'          x_gap
+'World Food Price, USD'         l_pfood
+'World Food Price Growth'       dl_pfood
+'Real Food Price'               l_rfood
+'Real Food Price Trend'         l_rfood_tnd
+'Real Food Price Trend Growth'  dl_rfood_tnd
+'Real Food Price Gap'           l_rfood_gap
+'Oil Price, USD'                l_poil
+'Oil Price Growth'              dl_poil
+'Real Oil Price'                l_roil
+'Real Oil Price Trend'          l_roil_tnd
+'Real Oil Price Trend Growth'   dl_roil_tnd
+'Real Oil Price Gap'            l_roil_gap
 
 !transition_shocks
 'Demand shock'                  res_l_gdp_gap
@@ -47,6 +59,10 @@
 'Foreign inflation shock'       res_dl_cpiw
 'REER trend shock'              res_dl_reer_tnd
 'Export shock'                  res_x_gap
+'World food price shock'        res_l_rfood_gap
+'Food price trend shock'        res_dl_rfood_tnd
+'Oil price shock'               res_l_roil_gap
+'Oil price trend shock'         res_dl_roil_tnd
 
 !parameters
 % steady state
@@ -62,6 +78,8 @@ c1, c2, c3
 rho_gdp_tnd, rho_r_tnd, rho_prem, rho_i_w, rho_cpiw, rho_reer_tnd, rho_x
 % export channel in UIP
 e_x
+% world food and oil prices (homework 2 and class 09 blocks)
+ss_dl_rfood_tnd, ss_dl_roil_tnd, c_food, c_oil, rho_rfood_gap, rho_roil_gap, rho_rfood_tnd, rho_roil_tnd
 
 !transition_equations
 % BLOCK 1. OUTPUT
@@ -73,9 +91,10 @@ dl_gdp_tnd  = 4*(l_gdp_tnd - l_gdp_tnd{-1});
 
 % BLOCK 2. INFLATION
 %   hybrid Phillips curve: inertia + expectations + target anchor (weights sum to 1)
-%   + real marginal costs (output gap and REER gap)
+%   + real marginal costs (output gap, REER gap, world food and oil price gaps)
 dl_cpi      = b1*dl_cpi{-1} + b2*dl_cpi{+1} + (1-b1-b2)*ss_dl_cpi_tar ...
-            + b3*l_gdp_gap + b4*l_reer_gap + res_dl_cpi;
+            + b3*l_gdp_gap + b4*l_reer_gap ...
+            + c_food*l_rfood_gap + c_oil*l_roil_gap + res_dl_cpi;
 dl_cpi      = 4*(l_cpi - l_cpi{-1});
 d4l_cpi     = l_cpi - l_cpi{-4};
 
@@ -107,8 +126,25 @@ l_reer      = l_reer_tnd + l_reer_gap;
 %   zero in history (its std is 0 in the filter), used only in scenarios
 x_gap       = rho_x*x_gap{-1} + res_x_gap;
 
+% WORLD FOOD PRICE (FAO food price index, USD), as in homework 2
+%   real price = USD price deflated by foreign prices; real price = trend + gap
+dl_pfood     = 4*(l_pfood - l_pfood{-1});
+l_rfood      = l_pfood - l_cpiw;
+l_rfood      = l_rfood_tnd + l_rfood_gap;
+l_rfood_gap  = rho_rfood_gap*l_rfood_gap{-1} + res_l_rfood_gap;
+dl_rfood_tnd = rho_rfood_tnd*dl_rfood_tnd{-1} + (1-rho_rfood_tnd)*ss_dl_rfood_tnd + res_dl_rfood_tnd;
+dl_rfood_tnd = 4*(l_rfood_tnd - l_rfood_tnd{-1});
+
+% WORLD OIL PRICE (Brent, USD), same structure (class 09)
+dl_poil      = 4*(l_poil - l_poil{-1});
+l_roil       = l_poil - l_cpiw;
+l_roil       = l_roil_tnd + l_roil_gap;
+l_roil_gap   = rho_roil_gap*l_roil_gap{-1} + res_l_roil_gap;
+dl_roil_tnd  = rho_roil_tnd*dl_roil_tnd{-1} + (1-rho_roil_tnd)*ss_dl_roil_tnd + res_dl_roil_tnd;
+dl_roil_tnd  = 4*(l_roil_tnd - l_roil_tnd{-1});
+
 !measurement_variables
-L_GDP, L_CPI, L_UAH_USD, PREM_UIP, I_POL, L_CPIW, I_W
+L_GDP, L_CPI, L_UAH_USD, PREM_UIP, I_POL, L_CPIW, I_W, L_PFOOD, L_POIL
 
 !measurement_equations
 L_GDP     = l_gdp;
@@ -118,3 +154,5 @@ PREM_UIP  = prem_uip;
 I_POL     = i_pol;
 L_CPIW    = l_cpiw;
 I_W       = i_w;
+L_PFOOD   = l_pfood;
+L_POIL    = l_poil;

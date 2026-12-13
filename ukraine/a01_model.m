@@ -36,14 +36,24 @@ p.c3 = 0.4;    % reaction to the output gap
 % --- Persistence ----------------------------------------------------------------
 p.rho_gdp_tnd  = 0.8;
 p.rho_r_tnd    = 0.9;
-p.rho_prem     = 0.7;
-p.rho_i_w      = 0.8;
+p.rho_prem     = 0.85;  % AR(1) of PREM_UIP in the data: 0.80 (2010-21), 0.89 (2004-23); course: 0.7
+p.rho_i_w      = 0.9;   % AR(1) of the Fed rate in the data: 0.98; 0.9 keeps it mean-reverting
 p.rho_cpiw     = 0.7;
 p.rho_reer_tnd = 0.8;
 p.rho_x        = 0.5;  % export gap fades in about 3 quarters once ports reopen
 
 % --- Export channel in UIP ---------------------------------------------------
 p.e_x = 0.2;   % 1 pp of GDP less exports -> 0.2% weaker hryvnia per quarter
+
+% --- World food and oil prices (homework 2, class 09) ------------------------
+p.ss_dl_rfood_tnd = 0;     % no long-run change in the real food price (2004Q1 ~ 2019Q4)
+p.ss_dl_roil_tnd  = 0;     % same assumption for oil
+p.c_food          = 0.10;  % food ~42% of the CPI basket (Ukrstat 2024), pass-through partial
+p.c_oil           = 0.05;  % fuel ~4.4% of the basket, but oil also enters transport and production costs
+p.rho_rfood_gap   = 0.8;
+p.rho_roil_gap    = 0.8;
+p.rho_rfood_tnd   = 0.8;
+p.rho_roil_tnd    = 0.8;
 
 % The export gap is a scenario-only variable: the filter must not use it
 p.std_res_x_gap = 0;
@@ -67,7 +77,11 @@ expect = struct( ...
     'l_gdp_gap',    0, ...
     'l_reer_gap',   0, ...
     'r_cb_ref_gap', 0, ...
-    'x_gap',        0);
+    'x_gap',        0, ...
+    'l_rfood_gap',  0, ...
+    'l_roil_gap',   0, ...
+    'dl_pfood',     p.ss_dl_rfood_tnd + p.ss_dl_cpiw, ...
+    'dl_poil',      p.ss_dl_roil_tnd + p.ss_dl_cpiw);
 names = fieldnames(expect);
 expected = cellfun(@(v) expect.(v), names);
 model    = cellfun(@(v) real(ss.(v)), names);

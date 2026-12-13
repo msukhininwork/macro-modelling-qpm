@@ -16,6 +16,8 @@ gdpShock   = -1.0;    % starting value; rescaled below to hit gapTarget
 premShock  = 1.5;     % risk premium, pp a year, each quarter of the blockade
 cpiShock   = 0;       % food prices (0: grain stayed home, but energy and logistics outweighed)
 calibrate  = true;    % rescale gdpShock so that the output gap hits gapTarget
+worldFood  = 0;       % optional: world real food price gap, % (Ukraine is a large grain exporter,
+                      % so a blockade can lift world prices; 2022: FAO index up ~20%)
 
 % mode 'export'
 exportShock = -2.5;   % pp of GDP, annualised: about $2.5bn per half-year lost (NBU, 30.07.2026)
@@ -27,6 +29,7 @@ base = runScenario(m, h, rngF, struct());
 switch mode
     case 'shocks'
         sh = struct('res_l_gdp_gap', gdpShock, 'res_prem_uip', premShock, 'res_dl_cpi', cpiShock);
+        if worldFood ~= 0, sh.res_l_rfood_gap = worldFood; end
         if calibrate
             % Linear model: response to the GDP shock alone, then solve for its size
             one  = runScenario(m, h, rngF, struct('res_l_gdp_gap', 1), shockRange);
