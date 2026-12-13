@@ -1,32 +1,35 @@
-%% 2. Impulse response: what happens after an inflation shock?
-% Same question as the hand-calculation exercise: inflation unexpectedly
-% rises by 10 pp in the steady state. How do inflation and the policy rate move?
+%% 2. Impulse responses: do the signs make sense and do the gaps return to zero?
+% Run a01_model.m first. Output: results/irf.csv, results/irf.png
 cd(fileparts(mfilename('fullpath')));
+load('results/model.mat');
 
-m = Model.fromFile('models/ua_model_ar.model', 'linear', true);
-m = solve(m);
-m = sstate(m);
-ss = get(m, 'sstate');
+T = 1:20;
+shocks = { ...
+    'res_i_pol',     1,  'Policy rate +1 pp'; ...
+    'res_dl_cpi',    1,  'Cost-push +1 pp'; ...
+    'res_l_gdp_gap', 1,  'Demand +1 pp'; ...
+    'res_prem_uip',  1,  'Risk premium +1 pp'; ...
+    'res_x_gap',    -1,  'Exports -1 pp of GDP'};
+show  = {'l_gdp_gap', 'd4l_cpi', 'i_pol', 'dl_uah_usd', 'l_reer_gap'};
+label = {'Output gap, %', 'Inflation y-o-y, pp', 'Policy rate, pp', ...
+         'UAH/USD q-o-q ann., pp', 'REER gap, %'};
 
-horizon   = 1:24;     % quarters after the shock
-shockSize = 1;       % size of the shock, pp
-q = (0:numel(horizon)-1)';
-
-% srf = shock response function: the model's response to one shock
-d = srf(m, horizon, 'select', {'res_dl_cpi'}, 'size', shockSize);
-
-% srf returns deviations from the steady state, so we add the steady state back
-dl_cpi = ss.dl_cpi + d.dl_cpi(horizon);
-i_pol  = ss.i_pol  + d.i_pol(horizon);
-
-% Compare the first quarters with your hand calculation
-disp(table(q, dl_cpi, i_pol, 'VariableNames', {'Quarter', 'dl_cpi', 'i_pol'}));
-
-% Plot
-figure('Name', 'IRF: inflation shock');
-subplot(1,2,1); plot(q, dl_cpi, 'LineWidth', 2); grid on;
-title('Inflation, q-o-q annualised, %'); xlabel('Quarters after the shock');
-subplot(1,2,2); plot(q, i_pol, 'LineWidth', 2); grid on;
-title('Policy rate, %'); xlabel('Quarters after the shock');
-
-% Try it yourself: shock the policy rate instead ('res_i_pol')
+figure('Name', 'Impulse responses', 'Position', [50 50 1400 800]);
+out = struct();
+for k = 1:size(shocks, 1)
+    s0 = zerodb(m, T);
+    s0.(shocks{k,1})(1) = shocks{k,2};
+    s = simulate(m, s0, T, 'deviation', true);
+    for j = 1:numel(show)
+        subplot(size(shocks,1), numel(show), (k-1)*numel(show) + j);
+        plot(T, s.(show{j})(T), 'LineWidth', 1.8); grid on; hold on; yline(0, 'k:');
+        if k == 1, title(label{j}); end
+        if j == 1, ylabel(shocks{k,3}); end
+        out.([shocks{k,1}(5:end) '__' show{j}]) = s.(show{j});
+    end
+    % Lecture 7 check: after 20 quarters the gaps are close to zero
+    fprintf('%-22s  quarter 20: gap %+.3f, inflation %+.3f, rate %+.3f\n', shocks{k,3}, ...
+        s.l_gdp_gap(T(end)), s.d4l_cpi(T(end)), s.i_pol(T(end)));
+end
+exportgraphics(gcf, 'results/irf.png');
+databank.toCSV(out, 'results/irf.csv', T, 'decimals', 4);

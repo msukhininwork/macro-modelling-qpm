@@ -1,0 +1,80 @@
+%% 1. Model: read, calibrate, solve, check the steady state
+% Model file: models/ua_model.model. Parameter table with sources: models/README.md
+% Output: results/model.mat (m, p)
+cd(fileparts(mfilename('fullpath')));
+if ~exist('results', 'dir'), mkdir('results'); end
+
+m = Model.fromFile('models/ua_model.model', 'linear', true);
+
+p = struct();
+% --- Steady state (long run), % a year --------------------------------------
+p.ss_dl_cpi_tar  = 5;     % NBU inflation target
+p.ss_dl_gdp_tnd  = 4;     % potential growth after the war (class 09; NBU QPM 2019: 4)
+p.ss_dl_reer_tnd = -1;    % real appreciation, Balassa-Samuelson (class 08; NBU QPM: -1)
+p.ss_prem_uip    = 5;     % sovereign risk premium (class 09; NBU QPM pre-war: 4)
+p.ss_i_w         = 3;     % foreign (US) policy rate
+p.ss_dl_cpiw     = 3;     % foreign inflation in USD
+% Neutral real rate from real UIP: r = r_w + prem + dz,  r_w = i_w - pi_w
+p.ss_r_cb_ref_tnd = (p.ss_i_w - p.ss_dl_cpiw) + p.ss_prem_uip + p.ss_dl_reer_tnd;
+
+% --- IS curve -----------------------------------------------------------------
+p.a1 = 0.55;   % persistence of the output gap
+p.a2 = 0.10;   % real monetary conditions (REER gap minus real rate gap)
+p.a3 = 0.50;   % export gap: half of lost export revenue hits value added
+
+% --- Phillips curve -------------------------------------------------------------
+p.b1 = 0.35;   % inertia (backward-looking expectations)
+p.b2 = 0.45;   % forward-looking expectations; anchor weight = 1 - b1 - b2 = 0.2
+p.b3 = 0.20;   % output gap
+p.b4 = 0.20;   % REER gap (import costs)
+
+% --- Policy rule ------------------------------------------------------------------
+p.c1 = 0.8;    % smoothing
+p.c2 = 2.5;    % reaction to inflation (> 1: Taylor principle)
+p.c3 = 0.4;    % reaction to the output gap
+
+% --- Persistence ----------------------------------------------------------------
+p.rho_gdp_tnd  = 0.8;
+p.rho_r_tnd    = 0.9;
+p.rho_prem     = 0.7;
+p.rho_i_w      = 0.8;
+p.rho_cpiw     = 0.7;
+p.rho_reer_tnd = 0.8;
+p.rho_x        = 0.5;  % export gap fades in about 3 quarters once ports reopen
+
+% --- Export channel in UIP ---------------------------------------------------
+p.e_x = 0.2;   % 1 pp of GDP less exports -> 0.2% weaker hryvnia per quarter
+
+% The export gap is a scenario-only variable: the filter must not use it
+p.std_res_x_gap = 0;
+
+m = assign(m, p);
+m = solve(m);
+m = sstate(m);
+checkSteady(m);
+
+% --- Check the steady state against the numbers we expect (lecture 7) -------
+ss = get(m, 'sstateLevel');
+pw = p.ss_i_w - p.ss_dl_cpiw;                                   % foreign real rate
+expect = struct( ...
+    'dl_cpi',       p.ss_dl_cpi_tar, ...
+    'd4l_cpi',      p.ss_dl_cpi_tar, ...
+    'dl_gdp_tnd',   p.ss_dl_gdp_tnd, ...
+    'r_cb_ref_tnd', pw + p.ss_prem_uip + p.ss_dl_reer_tnd, ...
+    'i_pol',        p.ss_r_cb_ref_tnd + p.ss_dl_cpi_tar, ...
+    'dl_uah_usd',   p.ss_dl_cpi_tar - p.ss_dl_cpiw + p.ss_dl_reer_tnd, ...
+    'prem_uip',     p.ss_prem_uip, ...
+    'l_gdp_gap',    0, ...
+    'l_reer_gap',   0, ...
+    'r_cb_ref_gap', 0, ...
+    'x_gap',        0);
+names = fieldnames(expect);
+expected = cellfun(@(v) expect.(v), names);
+model    = cellfun(@(v) real(ss.(v)), names);
+disp(table(expected, model, abs(model - expected) < 1e-8, ...
+    'RowNames', names, 'VariableNames', {'Expected', 'Model', 'OK'}));
+% UIP in the steady state: i = i_w + prem + ds
+fprintf('UIP check: i_pol = %.2f,  i_w + prem + dl_uah_usd = %.2f\n', ...
+    real(ss.i_pol), real(ss.i_w + ss.prem_uip + ss.dl_uah_usd));
+
+save('results/model.mat', 'm', 'p');

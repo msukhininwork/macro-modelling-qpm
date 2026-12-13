@@ -1,0 +1,120 @@
+% QPM for Ukraine, team project 1 (base forecast to 2029Q4 + blockade scenario)
+% Built on the class 09 base model (blocks 1-5) with all coefficients as named
+% parameters, plus one extension: an export gap x_gap that hits demand and the
+% exchange rate at the same time (as the terms-of-trade term in the NBU QPM,
+% Grui & Vdovychenko 2019, eq. 1 and 5).
+% Parameter values are set in a01_model.m; see models/README.md for the table.
+%
+% Prefixes: l_ = 100*log level, dl_ = q-o-q growth annualised, d4l_ = y-o-y growth,
+%           i_, r_ = rates in % a year, prem_ = risk premium, _tnd = trend, _gap = gap
+% Timing:   x{-1} = last quarter, x{+1} = next quarter (model-consistent expectation)
+
+!transition_variables
+'Real GDP'                      l_gdp
+'Real GDP Trend'                l_gdp_tnd
+'Real GDP Trend Growth'         dl_gdp_tnd
+'Real GDP Gap'                  l_gdp_gap
+'Headline CPI'                  l_cpi
+'Inflation, q-o-q annualised'   dl_cpi
+'Inflation, y-o-y'              d4l_cpi
+'Policy Rate'                   i_pol
+'Neutral Policy Rate'           i_pol_neutral
+'Real Rate'                     r_cb_ref
+'Neutral Real Rate'             r_cb_ref_tnd
+'Real Rate Gap'                 r_cb_ref_gap
+'Risk Premium'                  prem_uip
+'UAH/USD'                       l_uah_usd
+'UAH/USD Growth'                dl_uah_usd
+'Foreign CPI'                   l_cpiw
+'Foreign Inflation'             dl_cpiw
+'Foreign Interest Rate'         i_w
+'REER'                          l_reer
+'REER Growth'                   dl_reer
+'REER Trend'                    l_reer_tnd
+'REER Trend Growth'             dl_reer_tnd
+'REER Gap'                      l_reer_gap
+'Export Gap, % of GDP'          x_gap
+
+!transition_shocks
+'Demand shock'                  res_l_gdp_gap
+'Potential growth shock'        res_dl_gdp_tnd
+'Cost-push shock'               res_dl_cpi
+'Policy shock'                  res_i_pol
+'Neutral rate shock'            res_r_cb_ref_tnd
+'Risk premium shock'            res_prem_uip
+'Exchange rate shock'           res_l_uah_usd
+'Foreign rate shock'            res_i_w
+'Foreign inflation shock'       res_dl_cpiw
+'REER trend shock'              res_dl_reer_tnd
+'Export shock'                  res_x_gap
+
+!parameters
+% steady state
+ss_dl_cpi_tar, ss_dl_gdp_tnd, ss_r_cb_ref_tnd
+ss_prem_uip, ss_i_w, ss_dl_cpiw, ss_dl_reer_tnd
+% IS curve
+a1, a2, a3
+% Phillips curve
+b1, b2, b3, b4
+% policy rule
+c1, c2, c3
+% persistence of trends and foreign variables
+rho_gdp_tnd, rho_r_tnd, rho_prem, rho_i_w, rho_cpiw, rho_reer_tnd, rho_x
+% export channel in UIP
+e_x
+
+!transition_equations
+% BLOCK 1. OUTPUT
+%   IS curve: persistence + real monetary conditions + exports
+l_gdp_gap   = a1*l_gdp_gap{-1} + a2*(l_reer_gap - r_cb_ref_gap) + a3*x_gap + res_l_gdp_gap;
+dl_gdp_tnd  = rho_gdp_tnd*dl_gdp_tnd{-1} + (1-rho_gdp_tnd)*ss_dl_gdp_tnd + res_dl_gdp_tnd;
+l_gdp       = l_gdp_tnd + l_gdp_gap;
+dl_gdp_tnd  = 4*(l_gdp_tnd - l_gdp_tnd{-1});
+
+% BLOCK 2. INFLATION
+%   hybrid Phillips curve: inertia + expectations + target anchor (weights sum to 1)
+%   + real marginal costs (output gap and REER gap)
+dl_cpi      = b1*dl_cpi{-1} + b2*dl_cpi{+1} + (1-b1-b2)*ss_dl_cpi_tar ...
+            + b3*l_gdp_gap + b4*l_reer_gap + res_dl_cpi;
+dl_cpi      = 4*(l_cpi - l_cpi{-1});
+d4l_cpi     = l_cpi - l_cpi{-4};
+
+% BLOCK 3. MONETARY POLICY
+%   Taylor-type rule with smoothing; real rate from expected y-o-y inflation a year ahead
+i_pol         = c1*i_pol{-1} + (1-c1)*(i_pol_neutral + c2*(d4l_cpi - ss_dl_cpi_tar) + c3*l_gdp_gap) + res_i_pol;
+r_cb_ref      = i_pol - d4l_cpi{+3};
+i_pol_neutral = r_cb_ref_tnd + d4l_cpi{+3};
+r_cb_ref      = r_cb_ref_tnd + r_cb_ref_gap;
+r_cb_ref_tnd  = rho_r_tnd*r_cb_ref_tnd{-1} + (1-rho_r_tnd)*ss_r_cb_ref_tnd + res_r_cb_ref_tnd;
+
+% BLOCK 4. EXCHANGE RATE AND THE WORLD
+%   UIP (quarterly step, so annual rates /4); fewer exports (x_gap < 0) weaken the hryvnia
+l_uah_usd   = l_uah_usd{+1} + (i_w - i_pol + prem_uip)/4 - e_x*x_gap + res_l_uah_usd;
+dl_uah_usd  = 4*(l_uah_usd - l_uah_usd{-1});
+prem_uip    = rho_prem*prem_uip{-1} + (1-rho_prem)*ss_prem_uip + res_prem_uip;
+i_w         = rho_i_w*i_w{-1} + (1-rho_i_w)*ss_i_w + res_i_w;
+dl_cpiw     = rho_cpiw*dl_cpiw{-1} + (1-rho_cpiw)*ss_dl_cpiw + res_dl_cpiw;
+dl_cpiw     = 4*(l_cpiw - l_cpiw{-1});
+
+% BLOCK 5. REAL EXCHANGE RATE (+ = real depreciation of the hryvnia)
+l_reer      = l_uah_usd + l_cpiw - l_cpi;
+dl_reer     = 4*(l_reer - l_reer{-1});
+dl_reer_tnd = rho_reer_tnd*dl_reer_tnd{-1} + (1-rho_reer_tnd)*ss_dl_reer_tnd + res_dl_reer_tnd;
+dl_reer_tnd = 4*(l_reer_tnd - l_reer_tnd{-1});
+l_reer      = l_reer_tnd + l_reer_gap;
+
+% EXTENSION. EXPORT GAP (sea-borne exports, % of GDP, annualised)
+%   zero in history (its std is 0 in the filter), used only in scenarios
+x_gap       = rho_x*x_gap{-1} + res_x_gap;
+
+!measurement_variables
+L_GDP, L_CPI, L_UAH_USD, PREM_UIP, I_POL, L_CPIW, I_W
+
+!measurement_equations
+L_GDP     = l_gdp;
+L_CPI     = l_cpi;
+L_UAH_USD = l_uah_usd;
+PREM_UIP  = prem_uip;
+I_POL     = i_pol;
+L_CPIW    = l_cpiw;
+I_W       = i_w;

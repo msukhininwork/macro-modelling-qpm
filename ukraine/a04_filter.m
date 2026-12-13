@@ -1,33 +1,45 @@
-%% 4. Filtering: from the data to the model's view of history
-% Model: ua_model_verysmall.model (four core equations plus trends and gaps)
+%% 4. Filter: trends, gaps and shocks in 2010Q1-2026Q3
+% Run a01_model.m and a03_data.m first. Output: results/filter.mat, filter.csv, filter_*.png
 cd(fileparts(mfilename('fullpath')));
-if ~exist('results', 'dir'), mkdir('results'); end
+load('results/data.mat'); load('results/model.mat');
 
-m = Model.fromFile('models/ua_model_verysmall.model', 'linear', true);
-m = solve(m);
-m = sstate(m);
+% --- Expert judgment: structural breaks in potential GDP ---------------------------
+% The full-scale invasion destroyed capital and labour: most of the 2022 fall is a loss
+% of potential, not a negative gap (same idea as the NBU tune for 2015). We let the
+% potential-growth shock be much larger in these quarters. Set useTunes = false to compare.
+useTunes = true;
+ovr = struct();
+ovr.std_res_dl_gdp_tnd = Series(qq(2022,1):qq(2022,2), 40);   % 2022: invasion
+ovr.std_res_dl_gdp_tnd(qq(2014,3):qq(2015,1)) = 15;            % 2014-15: Crimea and Donbas
 
-% Load the data and take logs of the levels (100*log, as in the model)
-db = databank.fromCSV('data/ua_data.csv');
-db.L_GDP     = 100*log(db.GDP);
-db.L_CPI     = 100*log(db.CPI);
-db.L_UAH_USD = 100*log(db.UAH_USD);
+if useTunes
+    try
+        [~, f] = filter(m, d, firstHist:lastHist, 'relative', false, 'override', ovr);
+    catch err
+        warning('Tunes not applied (%s). Filtering without them.', err.message);
+        [~, f] = filter(m, d, firstHist:lastHist, 'relative', false);
+    end
+else
+    [~, f] = filter(m, d, firstHist:lastHist, 'relative', false);
+end
+h = f.mean;
 
-% Ranges used in this and the next script
-firstHist = qq(2010,1);
-lastHist  = qq(2026,3);   % last quarter of history (data updated to 2026Q3, see ukraine/data/README.md)
-firstFore = lastHist + 1;
-lastFore  = qq(2029,4);   % 13 quarters ahead, to the end of 2029
+figure('Name', 'Filtered history', 'Position', [50 50 1300 700]);
+subplot(2,3,1); plot([h.l_gdp, h.l_gdp_tnd], 'LineWidth', 2); grid on; title('Real GDP and potential, 100*log'); legend('actual', 'potential', 'Location', 'best');
+subplot(2,3,2); plot(h.l_gdp_gap, 'LineWidth', 2); grid on; title('Output gap, %');
+subplot(2,3,3); plot([h.d4l_cpi, h.i_pol], 'LineWidth', 2); grid on; title('Inflation y-o-y and policy rate, %'); legend('inflation', 'policy rate', 'Location', 'best');
+subplot(2,3,4); plot([h.l_reer, h.l_reer_tnd], 'LineWidth', 2); grid on; title('REER and its trend, 100*log'); legend('REER', 'trend', 'Location', 'best');
+subplot(2,3,5); plot(h.l_reer_gap, 'LineWidth', 2); grid on; title('REER gap, % (+ = real depreciation)');
+subplot(2,3,6); plot([h.r_cb_ref_gap, h.prem_uip], 'LineWidth', 2); grid on; title('Real rate gap and risk premium, pp'); legend('real rate gap', 'premium', 'Location', 'best');
+exportgraphics(gcf, 'results/filter_main.png');
 
-% Kalman filter: estimates the unobserved variables (trends, gaps, shocks) from the observed data
-[~, filtdb] = filter(m, db, firstHist:lastHist, 'std', get(m, 'std'), 'relative', false);
-h = filtdb.mean;
+% Checks (lecture 7 and the Handbook KSE benchmark)
+fprintf('Output gap 2021Q4 %+.1f, 2022Q2 %+.1f, 2026Q3 %+.1f (Handbook KSE 2026: about -2.6)\n', ...
+    h.l_gdp_gap(qq(2021,4)), h.l_gdp_gap(qq(2022,2)), h.l_gdp_gap(lastHist));
+fprintf('Average gaps 2010-2026: output %+.2f, REER %+.2f, real rate %+.2f (should be near 0)\n', ...
+    mean(h.l_gdp_gap(firstHist:lastHist)), mean(h.l_reer_gap(firstHist:lastHist)), ...
+    mean(h.r_cb_ref_gap(firstHist:lastHist)));
+fprintf('Estimated risk premium 2026Q3: %.1f pp\n', h.prem_uip(lastHist));
 
-figure('Name', 'Filtered history');
-subplot(2,2,1); plot([h.l_gdp, h.l_gdp_tnd], 'LineWidth', 2); grid on;
-title('Real GDP and its trend, 100*log'); legend('l\_gdp', 'l\_gdp\_tnd');
-subplot(2,2,2); plot(h.l_gdp_gap, 'LineWidth', 2); grid on; title('Output gap, %');
-subplot(2,2,3); plot(h.d4l_cpi, 'LineWidth', 2); grid on; title('Inflation, y-o-y, %');
-subplot(2,2,4); plot(h.i_pol, 'LineWidth', 2); grid on; title('Policy rate, %');
-
-save('results/filter.mat', 'm', 'h', 'firstHist', 'lastHist', 'firstFore', 'lastFore');
+save('results/filter.mat', 'm', 'p', 'h', 'firstHist', 'lastHist', 'firstFore', 'lastFore');
+databank.toCSV(h, 'results/filter.csv', firstHist:lastHist, 'decimals', 3);
