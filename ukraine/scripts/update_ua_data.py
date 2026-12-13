@@ -117,3 +117,52 @@ chk["gdp_yoy"] = 100 * (chk.GDP / chk.GDP.shift(4) - 1)
 chk["cpi_yoy"] = 100 * (chk.CPI / chk.CPI.shift(4) - 1)
 print("saved", OUT)
 print(chk.loc["2023Q3":].round(2).to_string())
+
+# --- Food and fuel blocks (added 14.12.2026) --------------------------------------------------------------
+# CPI_FOOD  CPI food and non-alcoholic beverages (COICOP 01), end of quarter, not seasonally adjusted
+# CPI_FUEL  CPI transport (COICOP 07) as fuel proxy: the API has no separate fuel index, and fuel is the bulk of 07
+# BRENT     Brent, USD per barrel, quarterly average (FRED POILBREUSDM)
+# Both CPI indices start at 2007Q1 = CPI of that quarter in this file (so levels are comparable); empty before 2007.
+ft = pd.read_csv(RAW + "ukrstat_cpi_food_transport_monthly.csv")
+ft.index = pd.PeriodIndex(ft.month, freq="M")
+out = pd.read_csv(OUT, index_col=0)
+out.index = pd.PeriodIndex(out.index, freq="Q")
+for col, src in [("CPI_FOOD", "food_mom_pct"), ("CPI_FUEL", "transport_mom_pct")]:
+    i = (1 + ft[src] / 100).cumprod()
+    e = i[i.index.month % 3 == 0]
+    e.index = e.index.asfreq("Q")
+    out[col] = (e / e[pd.Period("2007Q1")] * out.loc["2007Q1", "CPI"]).reindex(out.index)
+b = pd.read_csv(RAW + "fred_brent_monthly.csv")
+b = pd.Series(b.POILBREUSDM.values, index=pd.PeriodIndex(pd.to_datetime(b.observation_date), freq="M"))
+out["BRENT"] = b.groupby(b.index.asfreq("Q")).mean().reindex(out.index)
+out.index = [str(p) for p in out.index]
+out.index.name = "Variables ->"
+out.round(4).to_csv(OUT)
+o = out.copy(); o.index = pd.PeriodIndex(o.index, freq="Q")
+print((100 * (o[["CPI", "CPI_FOOD", "CPI_FUEL"]] / o[["CPI", "CPI_FOOD", "CPI_FUEL"]].shift(4) - 1)).join(o.BRENT).loc["2025Q1":].round(1).to_string())
+
+# --- Fiscal block (added 14.12.2026) ----------------------------------------------------------------------
+# DEF_GDP  consolidated budget deficit, % of nominal GDP, quarterly flow, not seasonally adjusted ("+" = deficit)
+#          NBU statdirectory/budget (year-to-date, deficit "+") / NBU nominal GDP (statdirectory/economicactivity).
+#          From 2011Q1. 2026Q3 nominal GDP is not out yet: 2025Q3 x (2026Q2 / 2025Q2).
+# fimpulse in the model = change in the structural deficit; the structural part is for the model file to define.
+bd = pd.read_csv(RAW + "nbu_budget_deficit_ytd_monthly.csv")
+bd.index = pd.PeriodIndex(bd.month, freq="M")
+ytd = bd.consolidated_deficit_ytd_mln_uah
+ytd = ytd[ytd.index.month % 3 == 0]
+ytd.index = ytd.index.asfreq("Q")
+flow = ytd - ytd.shift(1).where(ytd.index.quarter != 1, 0)
+ng = pd.read_csv(RAW + "nbu_nominal_gdp_quarterly.csv")
+ng = pd.Series(ng.gdp_nominal_mln_uah.values, index=pd.PeriodIndex(ng.quarter, freq="Q"))
+if LAST_HIST not in ng.index:
+    ng[LAST_HIST] = ng[LAST_HIST - 4] * ng[LAST_HIST - 1] / ng[LAST_HIST - 5]
+out = pd.read_csv(OUT, index_col=0)
+out.index = pd.PeriodIndex(out.index, freq="Q")
+out["DEF_GDP"] = (100 * flow / ng).reindex(out.index)
+o = out.copy()
+out.index = [str(p) for p in out.index]
+out.index.name = "Variables ->"
+out.round(4).to_csv(OUT)
+a = (flow.groupby(flow.index.year).sum() / ng.groupby(ng.index.year).sum() * 100).round(1)
+print("Deficit, % GDP, annual:", a.loc[2019:].to_dict())
+print(o.DEF_GDP.loc["2025Q1":].round(1).to_string())
