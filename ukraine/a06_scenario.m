@@ -7,8 +7,7 @@ load('results/forecast_base.mat');
 
 % ================== SCENARIO SETTINGS ===========================================
 shockRange = qq(2027,3):qq(2027,4);   % second half of 2027
-mode = 'shocks';                      % 'shocks' = plan of the team (separate shocks)
-                                      % 'export' = one export shock through x_gap (model extension)
+mode = 'shocks';                      % separate shocks, sizes below
 
 % mode 'shocks'
 gapTarget  = -1.8;    % average output gap vs base in 2027Q3-Q4, pp (NBU: -0.9% of 2026 GDP)
@@ -17,9 +16,6 @@ premShock  = 1.5;     % risk premium, pp a year, each quarter of the blockade
 foodShock  = 0;       % food inflation, pp a year (0: grain stayed home, but energy and logistics outweighed)
 calibrate  = true;    % rescale gdpShock so that the output gap hits gapTarget
 oilShock   = 0;       % optional: real oil price gap, % (attacks on refineries, world prices)
-
-% mode 'export'
-exportShock = -2.5;   % pp of GDP, annualised: about $2.5bn per half-year lost (NBU, 30.07.2026)
 % ================================================================================
 
 rngF = firstFore:lastFore;
@@ -38,8 +34,6 @@ switch mode
             sh.res_l_gdp_gap = (gapTarget - gR) / g1;
             fprintf('Calibrated res_l_gdp_gap = %.3f per quarter\n', sh.res_l_gdp_gap);
         end
-    case 'export'
-        sh = struct('res_x_gap', exportShock);
 end
 scen = runScenario(m, h, rngF, sh, shockRange);
 
@@ -116,7 +110,7 @@ end
 function out = shockLabel(names)
     % Plain-language names of the scenario shocks for chart legends
     lab = struct('res_l_gdp_gap', 'lost output (demand)', 'res_prem_uip', 'risk premium', ...
-                 'res_dl_cpi_food', 'food prices', 'res_l_roil_gap', 'oil price', 'res_x_gap', 'lost exports');
+                 'res_dl_cpi_food', 'food prices', 'res_l_roil_gap', 'oil price');
     out = names;
     for k = 1:numel(names)
         if isfield(lab, names{k}), out{k} = lab.(names{k}); end

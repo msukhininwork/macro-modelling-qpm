@@ -20,7 +20,6 @@ p.ss_r_cb_ref_tnd = (p.ss_i_w - p.ss_dl_cpiw) + p.ss_prem_uip + p.ss_dl_reer_tnd
 % --- IS curve -----------------------------------------------------------------
 p.a1 = 0.55;   % persistence of the output gap
 p.a2 = 0.10;   % real monetary conditions (REER gap minus real rate gap)
-p.a3 = 0.50;   % export gap: half of lost export revenue hits value added
 
 % --- Inflation: core, food, fuel (transport) ------------------------------------
 % Basket weights (Ukrstat CPI weights): food and non-alcoholic beverages ~42% (2024),
@@ -32,15 +31,17 @@ p.b1 = 0.35;   % inertia (backward-looking expectations)
 p.b2 = 0.45;   % forward-looking expectations; anchor weight = 1 - b1 - b2 = 0.2
 p.b3 = 0.20;   % output gap
 p.b4 = 0.20;   % REER gap (import costs)
-% Food: supply-driven, more inertia, weak demand effect (NBU QPM table 2: 0.4 / 0.55 / 0.1 / 0.05)
-p.f1 = 0.40;   % inertia
-p.f2 = 0.45;   % expectations; anchor = 0.15
-p.f3 = 0.10;   % output gap: half of core, food demand is inelastic
-p.f4 = 0.10;   % REER gap: food is partly tradable (exports and imports of grain, oil, sugar)
-% Fuel (transport CPI): imported, fast pass-through (NBU QPM table 2: 0.3 / 0.4 / import 0.3 / 0.04)
-p.o1 = 0.30;   % inertia
-p.o2 = 0.40;   % expectations; weight of oil in hryvnias = 1 - o1 - o2 = 0.3
-p.o3 = 0.04;   % output gap: almost no demand effect
+% Food and fuel: NBU QPM, Grui & Vdovychenko (2019), table 2 (raw food: alpha3..delta3;
+% petrol: alpha4..theta4). Same numbers, only the names differ.
+p.f1 = 0.40;   % inertia                                  (alpha3)
+p.f2 = 0.55;   % expectations                             (beta3); imported prices 1-f1-f2 = 0.05
+p.f3 = 0.10;   % output gap: food demand is inelastic     (gamma3)
+p.f4 = 0.05;   % REER gap                                 (delta3)
+p.o1 = 0.30;   % inertia                                  (alpha4)
+p.o2 = 0.40;   % expectations                             (beta4); oil in hryvnias 1-o1-o2 = 0.3
+p.o3 = 0.04;   % output gap: almost no demand effect      (gamma4)
+p.o4 = 0.18;   % REER gap                                 (delta4)
+p.o5 = 0.18;   % oil price gap, with a minus              (theta4)
 
 % --- Policy rule ------------------------------------------------------------------
 p.c1 = 0.8;    % smoothing
@@ -50,14 +51,10 @@ p.c3 = 0.4;    % reaction to the output gap
 % --- Persistence ----------------------------------------------------------------
 p.rho_gdp_tnd  = 0.8;
 p.rho_r_tnd    = 0.9;
-p.rho_prem     = 0.85;  % AR(1) of PREM_UIP in the data: 0.80 (2010-21), 0.89 (2004-23); course: 0.7
-p.rho_i_w      = 0.9;   % AR(1) of the Fed rate in the data: 0.98; 0.9 keeps it mean-reverting
+p.rho_prem     = 0.7;   % course model
+p.rho_i_w      = 0.8;   % course model
 p.rho_cpiw     = 0.7;
 p.rho_reer_tnd = 0.8;
-p.rho_x        = 0.5;  % export gap fades in about 3 quarters once ports reopen
-
-% --- Export channel in UIP ---------------------------------------------------
-p.e_x = 0.2;   % 1 pp of GDP less exports -> 0.2% weaker hryvnia per quarter
 
 % --- World oil price (class 09 block) -----------------------------------------
 p.ss_dl_roil_tnd = 0;     % no long-run change in the real oil price
@@ -81,7 +78,7 @@ p.std_res_l_uah_usd    = 1;
 p.std_res_dl_reer_tnd  = 1;
 p.std_res_l_roil_gap   = 10;    % Brent swings are mostly cyclical (2014-15, 2020, 2022)
 p.std_res_dl_roil_tnd  = 1;
-p.std_res_x_gap        = 0;     % export gap: scenario-only variable, the filter must not use it
+p.std_res_l_gdp_tnd_brk = 1;    % the break is observed exactly (set in a04), std is irrelevant
 
 m = assign(m, p);
 m = solve(m);
@@ -102,7 +99,6 @@ expect = struct( ...
     'l_gdp_gap',    0, ...
     'l_reer_gap',   0, ...
     'r_cb_ref_gap', 0, ...
-    'x_gap',        0, ...
     'dl_cpi_core',  p.ss_dl_cpi_tar, ...
     'dl_cpi_food',  p.ss_dl_cpi_tar, ...
     'dl_cpi_fuel',  p.ss_dl_cpi_tar, ...
