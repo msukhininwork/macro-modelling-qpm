@@ -31,7 +31,8 @@ d.FIMP = def4 - def4{-1};                                 % from 2011Q4
 
 % Ranges used in this and all later scripts
 firstHist = qq(2010,1);
-lastHist  = qq(2026,3);         % last quarter of history
+lastHist  = qq(2026,4);         % last quarter of history. 2026Q4 is partial (CPI to November,
+                                % rate, FX, Brent; GDP and deficit empty): the filter fills the gaps
 firstFore = lastHist + 1;
 lastFore  = qq(2029,4);         % forecast to the end of 2029
 rng = firstHist:lastHist;

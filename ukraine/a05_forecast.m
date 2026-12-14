@@ -1,4 +1,4 @@
-%% 5. Base forecast 2026Q4-2029Q4
+%% 5. Base forecast 2027Q1-2029Q4 (history to 2026Q4, partial)
 % Base = the model from the filtered history + the blockade of the Odesa ports until mid-2027,
 % as in the NBU base (blockade_settings.m). No other future shocks.
 % Run a04_filter.m first. Output: results/forecast_base.mat, forecast_base.csv, forecast_base.png
@@ -19,7 +19,7 @@ years = 2026:2029;
 tab = zeros(numel(years), 6);
 for k = 1:numel(years)
     y = years(k);
-    tab(k,1) = fc.d4l_cpi(qq(y,4));                                  % Dec y-o-y (CPI is end-of-quarter)
+    tab(k,1) = fc.d4l_cpi(qq(y,4));                                  % Dec y-o-y (CPI is end-of-quarter; 2026: November)
     tab(k,2) = mean(fc.l_gdp(qq(y,1):qq(y,4))) - mean(fc.l_gdp(qq(y-1,1):qq(y-1,4)));   % annual growth
     tab(k,3) = fc.i_pol(qq(y,4));                                    % policy rate, Q4 average
     tab(k,4) = exp(mean(fc.l_uah_usd(qq(y,1):qq(y,4)))/100);         % UAH/USD, annual average
