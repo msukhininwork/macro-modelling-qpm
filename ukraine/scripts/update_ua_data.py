@@ -20,13 +20,25 @@ import pandas as pd
 
 RAW = "ukraine/data/raw/"
 OUT = "ukraine/data/ua_data.csv"
-LAST_REAL, LAST_HIST = pd.Period("2023Q4"), pd.Period("2026Q3")
+LAST_REAL, LAST_HIST = pd.Period("2023Q4"), pd.Period("2026Q4")
+# 2026Q4 is incomplete (data to 14.12.2026): CPI-type columns use November instead of December, GDP and DEF_GDP are empty.
+PARTIAL = pd.Period("2026Q4")
 NEW = pd.period_range(LAST_REAL + 1, LAST_HIST, freq="Q")
 
 course = pd.read_csv(RAW + "ua_data_course.csv", index_col=0)
 course.index = pd.PeriodIndex(course.index, freq="Q")
 d = course.loc[:LAST_REAL].copy()
 d = d.reindex(pd.period_range(d.index[0], LAST_HIST, freq="Q"))
+
+
+def end_of_quarter(idx):
+    """Monthly index -> value in the last month of each quarter; an incomplete last quarter takes its latest month."""
+    e = idx[idx.index.month % 3 == 0]
+    e.index = e.index.asfreq("Q")
+    last = idx.index[-1]
+    if last.month % 3 != 0:
+        e[last.asfreq("Q")] = idx.iloc[-1]
+    return e
 
 
 def quarter_avg_daily(s):
@@ -56,15 +68,14 @@ g_sa = np.exp(lg - lg.index.quarter.map(sf).values)
 # The course file's 2022-2023 GDP keeps a seasonal pattern (a fall in Q3-Q4 2023 that is not in y/y data),
 # so GDP is rebuilt from 2022Q1: the pre-war level of 2021Q4 is kept and moved with these s.a. q/q changes.
 GDP_FROM = pd.Period("2022Q1")
-for q in pd.period_range(GDP_FROM, LAST_HIST, freq="Q"):
+for q in pd.period_range(GDP_FROM, PARTIAL - 1, freq="Q"):
     d.loc[q, "GDP"] = d.loc[q - 1, "GDP"] * g_sa[q] / g_sa[q - 1]
 
 # CPI: end-of-quarter index from monthly m/m changes, plus the course file's seasonal factors (fitted 2019-2023)
 c = pd.read_csv(RAW + "ukrstat_cpi_monthly.csv")
 c.index = pd.PeriodIndex(c.month, freq="M")
 idx = (1 + c.cpi_mom_pct / 100).cumprod()
-end_q = idx[idx.index.month % 3 == 0]
-end_q.index = end_q.index.asfreq("Q")
+end_q = end_of_quarter(idx)
 gap = (np.log(course.CPI) - np.log(end_q)).loc["2019Q1":"2023Q4"]
 factor = gap.groupby(gap.index.quarter).mean()                     # level + seasonal factor by quarter
 fit = np.exp(np.log(end_q) + end_q.index.quarter.map(factor).values)
@@ -107,6 +118,7 @@ for q in NEW:
 
 # Risk premium: no consistent free series after 2023 -> empty
 d.loc[NEW, "PREM_UIP"] = np.nan
+d.loc[PARTIAL, "GDP"] = np.nan
 
 d.index = [str(p) for p in d.index]
 d.index.name = "Variables ->"
@@ -129,8 +141,7 @@ out = pd.read_csv(OUT, index_col=0)
 out.index = pd.PeriodIndex(out.index, freq="Q")
 for col, src in [("CPI_FOOD", "food_mom_pct"), ("CPI_FUEL", "transport_mom_pct")]:
     i = (1 + ft[src] / 100).cumprod()
-    e = i[i.index.month % 3 == 0]
-    e.index = e.index.asfreq("Q")
+    e = end_of_quarter(i)
     out[col] = (e / e[pd.Period("2007Q1")] * out.loc["2007Q1", "CPI"]).reindex(out.index)
 b = pd.read_csv(RAW + "fred_brent_monthly.csv")
 b = pd.Series(b.POILBREUSDM.values, index=pd.PeriodIndex(pd.to_datetime(b.observation_date), freq="M"))
@@ -150,12 +161,12 @@ bd = pd.read_csv(RAW + "nbu_budget_deficit_ytd_monthly.csv")
 bd.index = pd.PeriodIndex(bd.month, freq="M")
 ytd = bd.consolidated_deficit_ytd_mln_uah
 ytd = ytd[ytd.index.month % 3 == 0]
-ytd.index = ytd.index.asfreq("Q")
+ytd.index = ytd.index.asfreq("Q")   # a quarter without its last month stays empty
 flow = ytd - ytd.shift(1).where(ytd.index.quarter != 1, 0)
 ng = pd.read_csv(RAW + "nbu_nominal_gdp_quarterly.csv")
 ng = pd.Series(ng.gdp_nominal_mln_uah.values, index=pd.PeriodIndex(ng.quarter, freq="Q"))
-if LAST_HIST not in ng.index:
-    ng[LAST_HIST] = ng[LAST_HIST - 4] * ng[LAST_HIST - 1] / ng[LAST_HIST - 5]
+for q in pd.period_range(ng.index[-1] + 1, LAST_HIST, freq="Q"):
+    ng[q] = ng[q - 4] * ng[q - 1] / ng[q - 5]
 out = pd.read_csv(OUT, index_col=0)
 out.index = pd.PeriodIndex(out.index, freq="Q")
 out["DEF_GDP"] = (100 * flow / ng).reindex(out.index)
