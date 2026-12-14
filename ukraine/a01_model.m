@@ -23,9 +23,10 @@ p.a2 = 0.10;   % real monetary conditions (REER gap minus real rate gap)
 p.a3 = 0.20;   % fiscal impulse: NBU QPM table 1 (rho1), calibrated on a SVAR (Vdovychenko 2018a)
 
 % --- Inflation: core, food, fuel (transport) ------------------------------------
-% Basket weights (Ukrstat CPI weights): food and non-alcoholic beverages ~42% (2024),
-% transport ~10% (OPEN: role A to confirm from the Ukrstat 2024 weight table)
-p.w_food = 0.42;
+% Basket weights: Ukrstat CPI weight structure for 2023 (current), docs/sources/
+% ukrstat_cpi_weights_2023.xlsx: COICOP 01 food and non-alcoholic beverages 0.3998,
+% COICOP 07 transport 0.0963 (of it fuels and lubricants 07.2.2: 0.0334)
+p.w_food = 0.40;
 p.w_fuel = 0.10;
 % Core: demand-driven (class model values)
 p.b1 = 0.35;   % inertia (backward-looking expectations)

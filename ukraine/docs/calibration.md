@@ -48,7 +48,7 @@ Food and fuel coefficients are **exactly** the NBU QPM values (table 2: raw food
 | REER gap, lagged (f4 / o4) | 0.05 | 0.18 | δ3 / δ4 | importers' real costs matter more for fuel |
 | oil price gap, minus (o5) | — | 0.18 | θ4 | oil above trend is expected to fall back, so less is passed through |
 
-Core gets the rest of the basket, 1 − 0.42 − 0.10 = 0.48. The −dl_reer_tnd term makes fuel inflation equal the target in the steady state: 3 (world oil in USD) + 1 (hryvnia) + 1 (real appreciation) = 5.
+Basket weights [S]: Ukrstat CPI weight structure for 2023, the current one (`docs/sources/ukrstat_cpi_weights_2023.xlsx`): food and non-alcoholic beverages (COICOP 01) 0.3998 → **0.40**; transport (COICOP 07) 0.0963 → **0.10**, of which fuels and lubricants (07.2.2) 0.0334. Core gets the rest, 1 − 0.40 − 0.10 = 0.50. The −dl_reer_tnd term makes fuel inflation equal the target in the steady state: 3 (world oil in USD) + 1 (hryvnia) + 1 (real appreciation) = 5.
 | c1 | 0.8 | rate smoothing | [C]; NBU 2019 value 0.6. Higher smoothing fits wartime: the NBU changed the rate in small steps (15 → 16.5 in Jul–Oct 2026) | 0.6 |
 | c2 | 2.5 | reaction to inflation | [C]; > 1 (Taylor principle) | 2 |
 | c3 | 0.4 | reaction to the output gap | [C] = [N] | 0.4 |
