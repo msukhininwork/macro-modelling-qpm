@@ -63,6 +63,7 @@ Basket weights [S]: Ukrstat CPI weight structure for 2023, the current one (`doc
 | rho_i_w | 0.8 | [C] |
 | rho_cpiw | 0.7 | [C]; data AR(1) only 0.27 (noisy proxy), so we keep the class value |
 | rho_roil_gap, rho_roil_tnd | 0.8 | [C]: HW2 starter `ua_model_09_oil.model` (same equations and values) |
+| ss_dl_roil_tnd | 0 | [C]: class 09 `starter/b02_model_oil.m`: no trend in the real oil price in the long run |
 
 ## Filter: shock standard deviations and tunes (a01, a04)
 

@@ -59,7 +59,7 @@ p.rho_cpiw     = 0.7;
 p.rho_reer_tnd = 0.8;
 
 % --- World oil price (class 09 block) -----------------------------------------
-p.ss_dl_roil_tnd = 0;     % no long-run change in the real oil price
+p.ss_dl_roil_tnd = 0;     % no long-run change in the real oil price (course: starter/b02_model_oil.m)
 p.rho_roil_gap   = 0.8;
 p.rho_roil_tnd   = 0.8;
 
