@@ -1,12 +1,13 @@
 # Model: `ua_model.model`
 
-Class 09 base model (five blocks) with every coefficient as a named parameter, inflation split into core, food and fuel (transport) as in the NBU QPM, the world oil price block (class 09), and a judgmental level break in potential GDP for the war. Values are set in `a01_model.m`, each one explained in `../docs/calibration.md`. 38 variables, 38 equations, 15 shocks, 11 observables (10 data series + the break).
+Class 09 base model (five blocks) with every coefficient as a named parameter, inflation split into core, food and fuel (transport) as in the NBU QPM, the world oil price block (class 09), and a judgmental level break in potential GDP for the war. Values are set in `a01_model.m`, each one explained in `../docs/calibration.md`. 39 variables, 39 equations, 16 shocks, 12 observables (11 data series + the break).
 
 ## Equations
 
 | Block | Equation | Variable | Shock | Parameters |
 |---|---|---|---|---|
-| 1 Output | IS: `l_gdp_gap = a1*gap{-1} + a2*(l_reer_gap - r_cb_ref_gap)` | `l_gdp_gap` | `res_l_gdp_gap` | a1, a2 |
+| 1 Output | IS: `l_gdp_gap = a1*gap{-1} + a2*(l_reer_gap - r_cb_ref_gap) + a3*fimp` | `l_gdp_gap` | `res_l_gdp_gap` | a1, a2, a3 |
+| 1 | Fiscal impulse, white noise, observed (`FIMP`, built in a03 from `DEF_GDP`) | `fimp` | `res_fimp` | — |
 | 1 | Potential growth, AR to `ss_dl_gdp_tnd` | `dl_gdp_tnd` | `res_dl_gdp_tnd` | rho_gdp_tnd, ss_dl_gdp_tnd |
 | 1 | GDP = trend + gap; `l_gdp_tnd = l_gdp_tnd{-1} + dl_gdp_tnd/4 + l_gdp_tnd_brk` (war break, set in a04) | `l_gdp`, `l_gdp_tnd`, `l_gdp_tnd_brk` | `res_l_gdp_tnd_brk` | — |
 | 2 Inflation | Headline = `w_food*food + w_fuel*fuel + (1-w_food-w_fuel)*core` | `dl_cpi`, `l_cpi`, `d4l_cpi` | — | w_food, w_fuel |

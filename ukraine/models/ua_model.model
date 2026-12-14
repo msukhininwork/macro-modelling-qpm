@@ -2,7 +2,8 @@
 % Built on the class 09 base model (blocks 1-5) with all coefficients as named
 % parameters, inflation split into core, food and fuel (transport) as in the NBU QPM
 % (Grui & Vdovychenko 2019, eq. 2-4, coefficients from their table 2), a world oil
-% price block (class 09), and a judgmental level break in potential GDP for the war
+% price block (class 09), a fiscal impulse in the IS curve (NBU QPM eq. 1),
+% and a judgmental level break in potential GDP for the war
 % (NBU practice: "a drop in potential GDP in early 2015", Grui & Vdovychenko 2019, p. 20).
 % Parameter values are set in a01_model.m; see models/README.md for the table.
 %
@@ -16,6 +17,7 @@
 'Real GDP Trend Growth'         dl_gdp_tnd
 'Potential GDP Level Break'     l_gdp_tnd_brk
 'Real GDP Gap'                  l_gdp_gap
+'Fiscal Impulse, % of GDP'      fimp
 'Headline CPI'                  l_cpi
 'Inflation, q-o-q annualised'   dl_cpi
 'Inflation, y-o-y'              d4l_cpi
@@ -52,6 +54,7 @@
 
 !transition_shocks
 'Demand shock'                  res_l_gdp_gap
+'Fiscal impulse'                res_fimp
 'Potential growth shock'        res_dl_gdp_tnd
 'Potential level break'         res_l_gdp_tnd_brk
 'Core cost-push shock'          res_dl_cpi_core
@@ -72,7 +75,7 @@
 ss_dl_cpi_tar, ss_dl_gdp_tnd, ss_r_cb_ref_tnd
 ss_prem_uip, ss_i_w, ss_dl_cpiw, ss_dl_reer_tnd
 % IS curve
-a1, a2
+a1, a2, a3
 % Phillips curves: core (b), food (f), fuel (o); CPI basket weights
 b1, b2, b3, b4
 f1, f2, f3, f4
@@ -87,8 +90,11 @@ ss_dl_roil_tnd, rho_roil_gap, rho_roil_tnd
 
 !transition_equations
 % BLOCK 1. OUTPUT
-%   IS curve: persistence + real monetary conditions
-l_gdp_gap   = a1*l_gdp_gap{-1} + a2*(l_reer_gap - r_cb_ref_gap) + res_l_gdp_gap;
+%   IS curve: persistence + real monetary conditions + fiscal impulse (NBU QPM eq. 1)
+l_gdp_gap   = a1*l_gdp_gap{-1} + a2*(l_reer_gap - r_cb_ref_gap) + a3*fimp + res_l_gdp_gap;
+%   Fiscal impulse = change in the budget deficit, % of GDP (+ = fiscal expansion).
+%   Exogenous white noise, as in the NBU QPM: zero in the forecast = neutral fiscal stance
+fimp        = res_fimp;
 dl_gdp_tnd  = rho_gdp_tnd*dl_gdp_tnd{-1} + (1-rho_gdp_tnd)*ss_dl_gdp_tnd + res_dl_gdp_tnd;
 l_gdp       = l_gdp_tnd + l_gdp_gap;
 %   Potential level = last quarter + trend growth + a one-off break (war: lost territory,
@@ -160,7 +166,7 @@ dl_roil_tnd  = rho_roil_tnd*dl_roil_tnd{-1} + (1-rho_roil_tnd)*ss_dl_roil_tnd + 
 dl_roil_tnd  = 4*(l_roil_tnd - l_roil_tnd{-1});
 
 !measurement_variables
-L_GDP, L_CPI, L_UAH_USD, PREM_UIP, I_POL, L_CPIW, I_W, L_CPI_FOOD, L_CPI_FUEL, L_POIL
+L_GDP, L_CPI, L_UAH_USD, PREM_UIP, I_POL, L_CPIW, I_W, L_CPI_FOOD, L_CPI_FUEL, L_POIL, FIMP
 BRK_L_GDP_TND
 
 !measurement_equations
@@ -174,4 +180,5 @@ I_W       = i_w;
 L_CPI_FOOD = l_cpi_food;
 L_CPI_FUEL = l_cpi_fuel;
 L_POIL    = l_poil;
+FIMP      = fimp;
 BRK_L_GDP_TND = l_gdp_tnd_brk;   % judgment: the war break, set in a04_filter.m

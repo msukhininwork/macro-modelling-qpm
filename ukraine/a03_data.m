@@ -22,6 +22,12 @@ d.I_W       = raw.I_W;
 d.L_CPI_FOOD = 100*log(seasonallyAdjust(raw.CPI_FOOD));   % food and non-alcoholic beverages, from 2007
 d.L_CPI_FUEL = 100*log(seasonallyAdjust(raw.CPI_FUEL));   % transport (COICOP 07), proxy for fuel
 d.L_POIL     = 100*log(raw.BRENT);                        % Brent, USD per barrel
+% Fiscal impulse (NBU QPM: change in the structural deficit, Vdovychenko 2018b). DEF_GDP is
+% the quarterly deficit, % of GDP, not seasonally adjusted (Q4 spending is always high):
+% a 4-quarter average gives the annual deficit; its change each quarter is the impulse.
+% Simplification: total deficit, not cyclically adjusted (no tax elasticities for Ukraine)
+def4   = (raw.DEF_GDP + raw.DEF_GDP{-1} + raw.DEF_GDP{-2} + raw.DEF_GDP{-3})/4;
+d.FIMP = def4 - def4{-1};                                 % from 2011Q4
 
 % Ranges used in this and all later scripts
 firstHist = qq(2010,1);

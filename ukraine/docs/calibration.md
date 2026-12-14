@@ -24,9 +24,14 @@ Sources: **[C]** class model (ua_model_09, classes 08–09), **[N]** NBU QPM (Gr
 |---|---|---|---|---|
 | a1 | 0.55 | output gap persistence | [C]; lower than the NBU value because Ukrainian GDP is more volatile | 0.7 |
 | a2 | 0.10 | real monetary conditions in the IS curve | [C]; bottom of the 0.1–0.4 range (Laxton & Scott), weak transmission | 0.065 + 0.035 = 0.1 |
+| a3 | 0.2 | fiscal impulse in the IS curve: 1 pp of GDP more deficit → output gap +0.2 pp | [N] table 1 (ρ1), calibrated on a SVAR for Ukraine (Vdovychenko 2018a) | 0.2 |
 | b1, b2 | 0.35, 0.45 | core: inertia, expectations | [C]; backward share 0.35/(0.35+0.45) = 44% reflects imperfect credibility | 0.25, 0.7 |
 | 1 − b1 − b2 | 0.2 | core: weight of the target | so that inflation = target in the steady state | — |
 | b3, b4 | 0.2, 0.2 | core: output gap, REER gap | [C] | 0.18, 0.06 |
+
+## Fiscal impulse (data)
+
+NBU QPM eq. (1): the fiscal impulse is the change in the structural deficit, exogenous white noise (zero in the forecast = neutral fiscal stance). Our series (a03): `DEF_GDP` is the quarterly deficit, % of GDP, not seasonally adjusted, so we take its 4-quarter average (≈ annual deficit) and the quarterly change of that average. Simplification: total, not structural deficit (no tax elasticities for Ukraine). Size [D]: sd 1.65 pp in 2012–2026; largest +7.5 in 2022Q2; 2026Q1–Q3 negative (consolidation, −1.5 to −2 per quarter).
 
 ## Inflation components: why food and fuel are different
 

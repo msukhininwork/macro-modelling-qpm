@@ -20,6 +20,7 @@ p.ss_r_cb_ref_tnd = (p.ss_i_w - p.ss_dl_cpiw) + p.ss_prem_uip + p.ss_dl_reer_tnd
 % --- IS curve -----------------------------------------------------------------
 p.a1 = 0.55;   % persistence of the output gap
 p.a2 = 0.10;   % real monetary conditions (REER gap minus real rate gap)
+p.a3 = 0.20;   % fiscal impulse: NBU QPM table 1 (rho1), calibrated on a SVAR (Vdovychenko 2018a)
 
 % --- Inflation: core, food, fuel (transport) ------------------------------------
 % Basket weights (Ukrstat CPI weights): food and non-alcoholic beverages ~42% (2024),
@@ -78,7 +79,8 @@ p.std_res_l_uah_usd    = 1;
 p.std_res_dl_reer_tnd  = 1;
 p.std_res_l_roil_gap   = 10;    % Brent swings are mostly cyclical (2014-15, 2020, 2022)
 p.std_res_dl_roil_tnd  = 1;
-p.std_res_l_gdp_tnd_brk = 1;    % the break is observed exactly (set in a04), std is irrelevant
+p.std_res_l_gdp_tnd_brk = 1;
+p.std_res_fimp          = 1;    % observed (FIMP), std is irrelevant    % the break is observed exactly (set in a04), std is irrelevant
 
 m = assign(m, p);
 m = solve(m);
