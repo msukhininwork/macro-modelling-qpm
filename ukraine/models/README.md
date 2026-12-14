@@ -29,6 +29,6 @@ Every value, what it means and why it was chosen: `../docs/calibration.md`.
 
 Steady state: inflation 5, potential 4, neutral real rate 4, neutral policy rate 9, UAH/USD depreciation 1 a year; UIP: 3 + 5 + 1 = 9.
 
-## Shocks used in the scenario (`a06_scenario.m`)
+## Blockade shocks (`blockade_settings.m`)
 
-`res_l_gdp_gap` (calibrated to −1.8 pp of output gap), `res_prem_uip` (+1.5 pp), `res_dl_cpi_food` (0), optional `res_l_roil_gap`.
+Base: 2026Q4–2027Q2 (ports blocked until mid-2027, as in the NBU base). Scenario: also 2027Q3–Q4. Same shocks every quarter of the blockade: `res_l_gdp_gap` (calibrated to −1.8 pp of output gap), `res_prem_uip` (+1.5 pp), `res_dl_cpi_food` (0), optional `res_l_roil_gap`.

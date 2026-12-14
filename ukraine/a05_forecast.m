@@ -1,13 +1,18 @@
-%% 5. Base forecast 2026Q4-2029Q4: the model alone, no future shocks
+%% 5. Base forecast 2026Q4-2029Q4
+% Base = the model from the filtered history + the blockade of the Odesa ports until mid-2027,
+% as in the NBU base (blockade_settings.m). No other future shocks.
 % Run a04_filter.m first. Output: results/forecast_base.mat, forecast_base.csv, forecast_base.png
 cd(fileparts(mfilename('fullpath')));
 load('results/filter.mat');
 rngF = firstFore:lastFore;
 
-% Initial conditions = filtered history; all future shocks = 0
-inp = zeroFutureShocks(m, h, rngF);
-s = simulate(m, inp, rngF, 'anticipate', true);
-fc = dbextend(h, s);                       % history followed by the forecast
+blockade_settings;                         % dates and sizes of the blockade shocks (S)
+sh = blockade_shocks(m, h, rngF, S);       % per quarter, demand shock calibrated
+fc = run_shocks(m, h, rngF, sh, {S.baseBlockade});    % history followed by the forecast
+fc0 = run_shocks(m, h, rngF, struct(), {});           % for reference: no blockade at all
+fprintf('Base: blockade %s-%s, per quarter: demand %.2f, premium %+.1f, food %+.1f\n', ...
+    dat2char(S.baseBlockade(1)), dat2char(S.baseBlockade(end)), ...
+    sh.res_l_gdp_gap, sh.res_prem_uip, sh.res_dl_cpi_food);
 
 % --- Annual numbers for the comparison with the NBU (role A) ----------------------
 years = 2026:2029;
@@ -24,6 +29,8 @@ end
 annual = array2table(round(tab, 2), 'RowNames', cellstr(string(years)), ...
     'VariableNames', {'Inflation_Dec_yoy', 'GDP_growth', 'Policy_rate_Q4', 'UAH_USD_avg', 'Food_infl_Dec', 'Fuel_infl_Dec'});
 disp(annual);
+fprintf('Without any blockade: GDP growth 2027 %.2f, inflation Dec 2027 %.2f\n', ...
+    mean(fc0.l_gdp(qq(2027,1):qq(2027,4))) - mean(fc0.l_gdp(qq(2026,1):qq(2026,4))), fc0.d4l_cpi(qq(2027,4)));
 % NBU Inflation Report, October 2026: inflation 12.5 / 7.3 / 5.0, GDP -0.4 / +0.4 / +2.2 (2026-28)
 
 % --- Chart ------------------------------------------------------------------------------
@@ -35,23 +42,13 @@ figure('Name', 'Base forecast', 'Position', [50 50 1300 700]);
 for i = 1:numel(list)
     subplot(2,3,i);
     plot(rngPlot, fc.(list{i}), 'LineWidth', 2); grid on; hold on;
-    highlight(rngF, 'Color', 0.9);
+    highlight(rngF, 'Color', 0.95);
+    highlight(S.baseBlockade, 'Color', 0.85);  % blockade in the base
     title(names{i});
 end
 exportgraphics(gcf, 'results/forecast_base.png');
 
-save('results/forecast_base.mat', 'm', 'p', 'h', 'fc', 'annual', ...
+save('results/forecast_base.mat', 'm', 'p', 'h', 'fc', 'fc0', 'annual', 'S', 'sh', ...
     'firstHist', 'lastHist', 'firstFore', 'lastFore');
 databank.toCSV(fc, 'results/forecast_base.csv', rngPlot, 'decimals', 4);
 writetable(annual, 'results/forecast_base_annual.csv', 'WriteRowNames', true);
-
-function inp = zeroFutureShocks(m, h, rngF)
-    % Copy of the filtered database with every shock set to 0 over the forecast range
-    inp = h;
-    z = zerodb(m, rngF);
-    for n = fieldnames(z)'
-        if startsWith(n{1}, 'res_')
-            inp.(n{1})(rngF) = 0;
-        end
-    end
-end
