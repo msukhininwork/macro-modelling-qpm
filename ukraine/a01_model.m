@@ -54,7 +54,8 @@ p.c3 = 0.4;    % reaction to the output gap
 % --- Persistence ----------------------------------------------------------------
 p.rho_gdp_tnd  = 0.8;
 p.rho_r_tnd    = 0.9;
-p.rho_prem     = 0.7;   % course model
+p.rho_prem     = 0.7;   % course model (now on the premium gap)
+p.rho_prem_tnd = 0.8;   % premium trend: course persistence of trends (rho_gdp_tnd, rho_reer_tnd)
 p.rho_i_w      = 0.8;   % course model
 p.rho_cpiw     = 0.7;
 p.rho_reer_tnd = 0.8;
@@ -71,12 +72,13 @@ p.rho_roil_tnd   = 0.8;
 % and 2022 rate decisions (real rate gap averaged +12.7 pp). Regime breaks: tunes in a04.
 p.std_res_l_gdp_gap    = 1;     % demand shocks
 p.std_res_dl_gdp_tnd   = 0.5;   % potential growth changes slowly
-p.std_res_dl_cpi_core  = 1;
-p.std_res_dl_cpi_food  = 2;     % components are more volatile than headline
-p.std_res_dl_cpi_fuel  = 3;     % (y-o-y sd 2016-26: headline 5.5, food 7.5, transport 9.1)
+p.std_res_dl_cpi_core  = 2;     % Ukrainian inflation is driven mostly by supply shocks; with 1 the
+p.std_res_dl_cpi_food  = 3;     % filter read every inflation swing as demand (gap 2021 +4.3, 2024 +2.7)
+p.std_res_dl_cpi_fuel  = 4;     % (y-o-y sd 2016-26: headline 5.5, food 7.5, transport 9.1)
 p.std_res_i_pol        = 1;     % deviations from the rule under inflation targeting
 p.std_res_r_cb_ref_tnd = 0.3;   % the neutral real rate moves slowly
-p.std_res_prem_uip     = 1;
+p.std_res_prem_uip     = 1;     % temporary premium shocks
+p.std_res_prem_tnd     = 0.5;   % the premium trend moves slowly
 p.std_res_l_uah_usd    = 1;
 p.std_res_dl_reer_tnd  = 1;
 p.std_res_l_roil_gap   = 10;    % Brent swings are mostly cyclical (2014-15, 2020, 2022)

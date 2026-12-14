@@ -77,8 +77,8 @@ fprintf('Average gaps 2010-2026: output %+.2f, REER %+.2f, real rate %+.2f (shou
 rIT = qq(2016,1):lastHist;   % inflation-targeting period
 fprintf('Average gaps 2016-2026 (inflation targeting): output %+.2f, REER %+.2f, real rate %+.2f\n', ...
     mean(h.l_gdp_gap(rIT)), mean(h.l_reer_gap(rIT)), mean(h.r_cb_ref_gap(rIT)));
-fprintf('2026Q3: risk premium %.1f pp, neutral real rate %.1f%%, potential growth %.1f%%\n', ...
-    h.prem_uip(lastHist), h.r_cb_ref_tnd(lastHist), h.dl_gdp_tnd(lastHist));
+fprintf('2026Q3: risk premium %.1f pp (trend %.1f), neutral real rate %.1f%%, potential growth %.1f%%\n', ...
+    h.prem_uip(lastHist), h.prem_tnd(lastHist), h.r_cb_ref_tnd(lastHist), h.dl_gdp_tnd(lastHist));
 
 save('results/filter.mat', 'm', 'p', 'h', 'firstHist', 'lastHist', 'firstFore', 'lastFore');
 databank.toCSV(h, 'results/filter.csv', firstHist:lastHist, 'decimals', 3);

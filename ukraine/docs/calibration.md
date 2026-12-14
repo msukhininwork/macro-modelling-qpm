@@ -16,7 +16,7 @@ Sources: **[C]** class model (ua_model_09, classes 08–09), **[N]** NBU QPM (Gr
 | ss_prem_uip | 5 | risk premium after the war | [C]; [N] uses 4 pre-war. Data [D]: average 7.5 in 2010–2021 (incl. 2014–15 crisis); 5 assumes partial normalisation | — |
 | ss_i_w | 3 | foreign (Fed) rate | [C]; Fed rate 3.3 in 2026 [D] | — |
 | ss_dl_cpiw | 3 | foreign inflation in USD | [C]; data [D] average 2.3 in 2004–2026 (our proxy is noisy) | — |
-| neutral real rate | 4 in steady state | not a parameter: each quarter r̄ moves towards (i_w − π_w) + prem_uip + Δz̄{+1}, smoothed with the course persistence 0.9 (NBU eq. 8, p. 17–18). With a constant 4 (first version) the real rate gap averaged +8 to +10 pp in 2016–2026: wartime premia of 7–30 pp were not in the neutral rate | a01: UIP check 3 + 5 + 1 = 9 |
+| neutral real rate | 4 in steady state | not a parameter: each quarter r̄ moves towards (i_w − π_w) + **premium trend** + Δz̄{+1} (a temporary premium shock does not move it: NBU p. 27), smoothed with the course persistence 0.9 (NBU eq. 8, p. 17–18). With a constant 4 (first version) the real rate gap averaged +8 to +10 pp in 2016–2026: wartime premia of 7–30 pp were not in the neutral rate | a01: UIP check 3 + 5 + 1 = 9 |
 
 ## Short-run coefficients
 
@@ -59,7 +59,8 @@ Basket weights [S]: Ukrstat CPI weight structure for 2023, the current one (`doc
 |---|---|---|
 | rho_gdp_tnd, rho_reer_tnd | 0.8 | [C]; [N] 0.85 and 0.75 |
 | rho_r_tnd | 0.9 | [C]; the neutral rate moves slowly |
-| rho_prem | 0.7 | [C]. (Data AR(1) is 0.80–0.89, but no paper to back a change, so we keep the course value) |
+| rho_prem | 0.7 | [C], now on the premium gap. (Data AR(1) is 0.80–0.89, but no paper to back a change) |
+| rho_prem_tnd | 0.8 | premium = trend + gap, as in [N] p. 19; trend persistence = the course value for trends (rho_gdp_tnd, rho_reer_tnd) |
 | rho_i_w | 0.8 | [C] |
 | rho_cpiw | 0.7 | [C]; data AR(1) only 0.27 (noisy proxy), so we keep the class value |
 | rho_roil_gap, rho_roil_tnd | 0.8 | [C]: HW2 starter `ua_model_09_oil.model` (same equations and values) |
@@ -73,10 +74,11 @@ Only the ratios matter: they decide how the filter splits a move in the data. Wi
 |---|---|---|
 | res_l_gdp_gap | 1 | demand shocks, the reference |
 | res_dl_gdp_tnd | 0.5 | potential growth changes slowly |
-| res_dl_cpi_core / food / fuel | 1 / 2 / 3 | components are more volatile than headline [D] |
+| res_dl_cpi_core / food / fuel | 2 / 3 / 4 | Ukrainian inflation is mostly supply-driven; with 1 the filter read inflation swings as demand (gap 2021 +4.3, 2024 +2.7). Components are more volatile than headline [D] |
 | res_i_pol | 1 | rule deviations under inflation targeting |
 | res_r_cb_ref_tnd | 0.3 | the neutral real rate moves slowly |
-| res_prem_uip, res_l_uah_usd, res_dl_reer_tnd | 1 | |
+| res_prem_uip (gap), res_l_uah_usd, res_dl_reer_tnd | 1 | |
+| res_prem_tnd | 0.5 | the premium trend moves slowly |
 | res_l_roil_gap / res_dl_roil_tnd | 10 / 1 | Brent swings are mostly cyclical |
 | res_l_gdp_tnd_brk | — | not a random shock: observed exactly, set in a04 (below) |
 

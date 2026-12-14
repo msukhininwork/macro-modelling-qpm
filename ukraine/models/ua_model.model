@@ -27,6 +27,8 @@
 'Neutral Real Rate'             r_cb_ref_tnd
 'Real Rate Gap'                 r_cb_ref_gap
 'Risk Premium'                  prem_uip
+'Risk Premium Trend'            prem_tnd
+'Risk Premium Gap'              prem_gap
 'UAH/USD'                       l_uah_usd
 'UAH/USD Growth'                dl_uah_usd
 'Foreign CPI'                   l_cpiw
@@ -62,7 +64,8 @@
 'Fuel price shock'              res_dl_cpi_fuel
 'Policy shock'                  res_i_pol
 'Neutral rate shock'            res_r_cb_ref_tnd
-'Risk premium shock'            res_prem_uip
+'Risk premium shock (temporary)' res_prem_uip
+'Risk premium trend shock'      res_prem_tnd
 'Exchange rate shock'           res_l_uah_usd
 'Foreign rate shock'            res_i_w
 'Foreign inflation shock'       res_dl_cpiw
@@ -84,7 +87,7 @@ w_food, w_fuel
 % policy rule
 c1, c2, c3
 % persistence of trends and foreign variables
-rho_gdp_tnd, rho_r_tnd, rho_prem, rho_i_w, rho_cpiw, rho_reer_tnd
+rho_gdp_tnd, rho_r_tnd, rho_prem, rho_prem_tnd, rho_i_w, rho_cpiw, rho_reer_tnd
 % world oil price (class 09 block)
 ss_dl_roil_tnd, rho_roil_gap, rho_roil_tnd
 
@@ -140,17 +143,22 @@ r_cb_ref      = i_pol - d4l_cpi{+3};
 i_pol_neutral = r_cb_ref_tnd + d4l_cpi{+3};
 r_cb_ref      = r_cb_ref_tnd + r_cb_ref_gap;
 %   Neutral real rate: long-run real UIP (NBU QPM eq. 8, p. 17-18): world real rate + risk
-%   premium + expected trend real depreciation, smoothed with the course persistence 0.9.
+%   premium TREND + expected trend real depreciation, smoothed with the course persistence 0.9.
+%   A temporary premium shock does not move it (NBU QPM p. 27: long-term UIP is not affected).
 %   Steady state: (3 - 3) + 5 + (-1) = 4, as the constant in the course model
 r_cb_ref_tnd  = rho_r_tnd*r_cb_ref_tnd{-1} ...
-              + (1-rho_r_tnd)*((ss_i_w - ss_dl_cpiw) + prem_uip + dl_reer_tnd{+1}) ...
+              + (1-rho_r_tnd)*((ss_i_w - ss_dl_cpiw) + prem_tnd + dl_reer_tnd{+1}) ...
               + res_r_cb_ref_tnd;
 
 % BLOCK 4. EXCHANGE RATE AND THE WORLD
 %   UIP (quarterly step, so annual rates /4)
 l_uah_usd   = l_uah_usd{+1} + (i_w - i_pol + prem_uip)/4 + res_l_uah_usd;
 dl_uah_usd  = 4*(l_uah_usd - l_uah_usd{-1});
-prem_uip    = rho_prem*prem_uip{-1} + (1-rho_prem)*ss_prem_uip + res_prem_uip;
+%   Risk premium = trend + gap (NBU QPM p. 19 decomposes it inside the model).
+%   Gap: course persistence 0.7; trend: course persistence of trends 0.8
+prem_uip    = prem_tnd + prem_gap;
+prem_gap    = rho_prem*prem_gap{-1} + res_prem_uip;
+prem_tnd    = rho_prem_tnd*prem_tnd{-1} + (1-rho_prem_tnd)*ss_prem_uip + res_prem_tnd;
 i_w         = rho_i_w*i_w{-1} + (1-rho_i_w)*ss_i_w + res_i_w;
 dl_cpiw     = rho_cpiw*dl_cpiw{-1} + (1-rho_cpiw)*ss_dl_cpiw + res_dl_cpiw;
 dl_cpiw     = 4*(l_cpiw - l_cpiw{-1});
