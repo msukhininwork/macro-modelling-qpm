@@ -70,12 +70,13 @@ end
 exportgraphics(gcf, 'results/scenario_levels.png');
 
 % --- Chart 2: differences --------------------------------------------------------
-figure('Name', 'Scenario minus base', 'Position', [50 50 1300 700]);
+figure('Name', 'Scenario minus base, pp', 'Position', [50 50 1300 700]);
+sgtitle('Scenario minus base (blockade in 2027Q3-Q4)');
 for i = 1:numel(list)
     subplot(2,3,i);
-    bar(rngF, diffdb.(list{i})); grid on; hold on;
-    highlight(shockRange, 'Color', 0.9);
-    title([names{i} ', difference']);
+    bar(1:numel(rngF), diffdb.(list{i})(rngF)); grid on;
+    xticks(1:4:numel(rngF)); xticklabels(dat2str(rngF(1:4:end)));
+    title(names{i});
 end
 exportgraphics(gcf, 'results/scenario_diff.png');
 
@@ -90,7 +91,7 @@ figure('Name', 'Inflation decomposition');
 bar(1:numel(rngF), contrib, 'stacked'); grid on; hold on;
 plot(1:numel(rngF), diffdb.d4l_cpi(rngF), 'k', 'LineWidth', 2);
 xticks(1:2:numel(rngF)); xticklabels(dat2str(rngF(1:2:end)));
-legend([strrep(f, '_', '\_'); {'total'}], 'Location', 'best');
+legend([shockLabel(f); {'total'}], 'Location', 'best');
 title('Inflation y-o-y, scenario - base, pp, by shock');
 exportgraphics(gcf, 'results/scenario_decomposition.png');
 
@@ -110,4 +111,14 @@ function out = runScenario(m, h, rngF, shocks, shockRange)
     end
     s = simulate(m, inp, rngF, 'anticipate', false);
     out = dbextend(h, s);
+end
+
+function out = shockLabel(names)
+    % Plain-language names of the scenario shocks for chart legends
+    lab = struct('res_l_gdp_gap', 'lost output (demand)', 'res_prem_uip', 'risk premium', ...
+                 'res_dl_cpi_food', 'food prices', 'res_l_roil_gap', 'oil price', 'res_x_gap', 'lost exports');
+    out = names;
+    for k = 1:numel(names)
+        if isfield(lab, names{k}), out{k} = lab.(names{k}); end
+    end
 end

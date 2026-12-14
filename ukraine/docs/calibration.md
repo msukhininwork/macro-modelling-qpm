@@ -29,7 +29,7 @@ Sources: **[C]** class model (ua_model_09, classes 08–09), **[N]** NBU QPM (Gr
 
 ## Inflation components: why food and fuel are different
 
-Data [D], 2016–2026, y-o-y: headline sd 5.5, food sd 7.5 (correlation with headline 0.91), transport sd 9.1 (correlation 0.64). Food moves with the economy but is hit by harvests; transport follows oil and the exchange rate. Relative trends 2007–2026: food +0.15% a year vs headline (≈ 0), transport +1.3% (tariff and fuel price liberalisation). Food has strong seasonality (Q3 q-o-q −1.7% on average vs +3 to +4% in other quarters), so food and transport are seasonally adjusted with X13 in a03.
+Data [D], 2016–2026, y-o-y: headline sd 5.5, food sd 7.5 (correlation with headline 0.91), transport sd 9.1 (correlation 0.64). Food moves with the economy but is hit by harvests; transport follows oil and the exchange rate. Relative trends 2007–2026: food +0.15% a year vs headline (≈ 0), transport +1.3% (tariff and fuel price liberalisation). Food has strong seasonality (Q3 q-o-q −1.7% on average vs +3 to +4% in other quarters), so food and transport are seasonally adjusted in a03 with stable seasonal factors (median q-o-q change of each quarter minus the yearly average; food: Q1 +1.9, Q2 +1.3, Q3 −4.0, Q4 +0.8 pp; transport has almost none). X13 cannot run in MATLAB Online, and a simple method gives the same result on every computer.
 
 | Parameter | Food | Fuel (transport) | Why they differ | NBU QPM (food / petrol) |
 |---|---|---|---|---|
@@ -57,6 +57,30 @@ Core gets the rest of the basket, 1 − 0.42 − 0.10 = 0.48. The −dl_reer_tnd
 | rho_roil_gap, rho_roil_tnd | 0.8 | [C] |
 | rho_x | 0.5 | export gap fades in about three quarters after the ports reopen |
 | e_x | 0.2 | 1 pp of GDP less exports → 0.2% weaker hryvnia per quarter; NBU interventions absorbed most of the pressure in 2026 |
+
+## Filter: shock standard deviations and tunes (a01, a04)
+
+Only the ratios matter: they decide how the filter splits a move in the data. With IRIS defaults (1 for every shock) the neutral real rate absorbed the 2014–15 and 2022 rate decisions, and the real rate gap averaged +12.7 pp (first run, 14.12.2026).
+
+| Shock | Std | Why |
+|---|---|---|
+| res_l_gdp_gap | 1 | demand shocks, the reference |
+| res_dl_gdp_tnd | 0.5 | potential growth changes slowly |
+| res_dl_cpi_core / food / fuel | 1 / 2 / 3 | components are more volatile than headline [D] |
+| res_i_pol | 1 | rule deviations under inflation targeting |
+| res_r_cb_ref_tnd | 0.3 | the neutral real rate moves slowly |
+| res_prem_uip, res_l_uah_usd, res_dl_reer_tnd | 1 | |
+| res_l_roil_gap / res_dl_roil_tnd | 10 / 1 | Brent swings are mostly cyclical |
+| res_x_gap | 0 | scenario-only variable |
+
+Tunes (larger std only in these quarters, a04):
+
+| Shock | Quarters | Std | Why |
+|---|---|---|---|
+| res_dl_gdp_tnd | 2014Q3–2015Q1 / 2022Q1–Q2 | 15 / 40 | loss of capacity: Crimea and Donbas; full-scale invasion |
+| res_dl_reer_tnd | 2014Q4–2015Q2 | 10 | part of the 2014–15 real depreciation is a new equilibrium (lost industry and exports) |
+| res_i_pol | 2010Q1–2015Q4 / 2022Q1–2023Q2 | 5 | no inflation targeting yet (IT from 2016); war freeze at 25% |
+| res_l_uah_usd | 2010Q1–2013Q4 / 2022Q1–2023Q3 | 5 | fixed exchange rate: UIP does not hold |
 
 ## How we check the calibration (lecture 7)
 

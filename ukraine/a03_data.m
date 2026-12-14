@@ -15,8 +15,10 @@ d.PREM_UIP  = raw.PREM_UIP;     % empty from 2024Q1: the filter estimates it fro
 d.I_POL     = raw.I_POL;
 d.L_CPIW    = raw.L_CPIW;       % already 100*log in the file
 d.I_W       = raw.I_W;
-% CPI components (Ukrstat, not seasonally adjusted in the file): seasonally adjust with X13,
-% because food prices fall every summer after the harvest (Q3 q-o-q on average -1.7% vs +3 to +4%).
+% CPI components (Ukrstat, not seasonally adjusted in the file, while headline CPI is adjusted):
+% remove stable seasonal factors, because food prices fall every summer after the harvest
+% (median q-o-q: Q3 about -4 pp below the yearly average). Our own method, not X13: the X13
+% program cannot run in MATLAB Online, and the result must be the same on every computer.
 d.L_CPI_FOOD = 100*log(seasonallyAdjust(raw.CPI_FOOD));   % food and non-alcoholic beverages, from 2007
 d.L_CPI_FUEL = 100*log(seasonallyAdjust(raw.CPI_FUEL));   % transport (COICOP 07), proxy for fuel
 d.L_POIL     = 100*log(raw.BRENT);                        % Brent, USD per barrel
@@ -44,10 +46,21 @@ exportgraphics(gcf, 'results/data.png');
 save('results/data.mat', 'd', 'firstHist', 'lastHist', 'firstFore', 'lastFore');
 
 function x = seasonallyAdjust(x)
-    % X13-ARIMA-SEATS from IRIS; if it fails, keep the raw series and say so
-    try
-        x = x13(x);
-    catch err
-        warning('X13 failed (%s): using the unadjusted series.', err.message);
+    % Stable seasonal factors: median log q-o-q change of each quarter minus the yearly
+    % average (so the four factors sum to zero), removed from every year, then cumulated back.
+    v  = x.Data;
+    ok = find(~isnan(v));
+    v  = v(ok(1):ok(end));
+    start = x.Start + ok(1) - 1;
+    q  = mod(round(start - qq(2000,1)) + (0:numel(v)-1)', 4) + 1;   % 1 = Q1 ... 4 = Q4
+    dl = [NaN; diff(log(v))];
+    s  = zeros(4, 1);
+    for k = 1:4
+        s(k) = median(dl(q == k & ~isnan(dl)));
     end
+    s   = s - mean(s);
+    dla = dl - s(q);
+    dla(1) = 0;
+    x = Series(start, exp(log(v(1)) + cumsum(dla)));
+    fprintf('Seasonal factors Q1-Q4, %%: %s\n', sprintf('%+.2f ', 100*s));
 end

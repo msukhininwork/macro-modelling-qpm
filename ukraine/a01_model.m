@@ -64,8 +64,24 @@ p.ss_dl_roil_tnd = 0;     % no long-run change in the real oil price
 p.rho_roil_gap   = 0.8;
 p.rho_roil_tnd   = 0.8;
 
-% The export gap is a scenario-only variable: the filter must not use it
-p.std_res_x_gap = 0;
+% --- Shock standard deviations for the filter (a04) -----------------------------
+% Only the ratios matter: they decide how the filter splits a move in the data between
+% a trend and a gap, or between a deviation from the rule and a change in the neutral rate.
+% Without them IRIS uses 1 for every shock, and the neutral real rate absorbed the 2014-15
+% and 2022 rate decisions (real rate gap averaged +12.7 pp). Regime breaks: tunes in a04.
+p.std_res_l_gdp_gap    = 1;     % demand shocks
+p.std_res_dl_gdp_tnd   = 0.5;   % potential growth changes slowly
+p.std_res_dl_cpi_core  = 1;
+p.std_res_dl_cpi_food  = 2;     % components are more volatile than headline
+p.std_res_dl_cpi_fuel  = 3;     % (y-o-y sd 2016-26: headline 5.5, food 7.5, transport 9.1)
+p.std_res_i_pol        = 1;     % deviations from the rule under inflation targeting
+p.std_res_r_cb_ref_tnd = 0.3;   % the neutral real rate moves slowly
+p.std_res_prem_uip     = 1;
+p.std_res_l_uah_usd    = 1;
+p.std_res_dl_reer_tnd  = 1;
+p.std_res_l_roil_gap   = 10;    % Brent swings are mostly cyclical (2014-15, 2020, 2022)
+p.std_res_dl_roil_tnd  = 1;
+p.std_res_x_gap        = 0;     % export gap: scenario-only variable, the filter must not use it
 
 m = assign(m, p);
 m = solve(m);
