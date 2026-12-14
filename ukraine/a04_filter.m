@@ -23,9 +23,9 @@ d.BRK_L_GDP_TND = brk;
 % --- Expert judgment 2: other structural breaks and regimes ------------------------
 useTunes = true;      % false = no tunes below (the level break above always stays)
 ovr = struct();
-% The same 2014-15 break in the equilibrium real exchange rate (lost industry and exports):
-% part of the real depreciation is permanent, not a gap
-ovr.std_res_dl_reer_tnd = Series(qq(2014,4):qq(2015,2), 10);
+% No break in the REER trend in 2014-15: the NBU reads the 2014-15 devaluation as a return
+% to trend after years of overvaluation under the fixed rate (negative REER gaps in
+% 2010-2014), Grui & Vdovychenko 2019, p. 23-24
 % --- Monetary regimes ------------------------------------------------------------
 % The rule in the model is inflation targeting: formally adopted in 2015 with a float from
 % mid-2015 (Grui & Vdovychenko 2019), so it describes policy from 2016. Before it (fixed

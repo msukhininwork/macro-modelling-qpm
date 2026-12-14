@@ -62,7 +62,7 @@ Basket weights [S]: Ukrstat CPI weight structure for 2023, the current one (`doc
 | rho_prem | 0.7 | [C]. (Data AR(1) is 0.80–0.89, but no paper to back a change, so we keep the course value) |
 | rho_i_w | 0.8 | [C] |
 | rho_cpiw | 0.7 | [C]; data AR(1) only 0.27 (noisy proxy), so we keep the class value |
-| rho_roil_gap, rho_roil_tnd | 0.8 | [C] |
+| rho_roil_gap, rho_roil_tnd | 0.8 | [C]: HW2 starter `ua_model_09_oil.model` (same equations and values) |
 
 ## Filter: shock standard deviations and tunes (a01, a04)
 
@@ -86,11 +86,12 @@ Only the ratios matter: they decide how the filter splits a move in the data. Wi
 | 2014Q3, Q4, 2015Q1 | −3.5, −3.5, −3 (−10) | occupied Donbas ≈ 10% of GDP (Aslund, Atlantic Council 2015); Crimea is excluded from Ukrstat data on a comparable basis (NBU: no direct effect on 2014 growth) |
 | 2022Q1, Q2 | −15, −15 (−30) | GDP fell about equally in both quarters; total chosen so that the filtered gap matches outside estimates: [IMF] 22/323: 2021 −1.2, 2022 −8.2; NBU: gap ≈ 0 in 2024; [H]: 2026 −2.6. a04 prints all of them |
 
+No tune for the REER trend in 2014–15: the NBU reads that devaluation as a return to trend after overvaluation under the fixed rate (negative REER gaps 2010–2014) [N, p. 23–24]. An earlier version let the trend jump; removed.
+
 Tunes (larger std only in these quarters, a04):
 
 | Shock | Quarters | Std | Why |
 |---|---|---|---|
-| res_dl_reer_tnd | 2014Q4–2015Q2 | 10 | part of the 2014–15 real depreciation is a new equilibrium (lost industry and exports) |
 | res_i_pol | 2010Q1–2015Q4 / 2022Q1–2023Q2 | 5 | no inflation targeting yet (IT from 2016); war freeze at 25% |
 | res_l_uah_usd | 2010Q1–2013Q4 / 2022Q1–2023Q3 | 5 | fixed exchange rate: UIP does not hold |
 
