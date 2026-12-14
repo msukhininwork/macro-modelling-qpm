@@ -16,7 +16,7 @@ Class 09 base model (five blocks) with every coefficient as a named parameter, i
 | 2 | Fuel (NBU eq. 4): `o1*fuel{-1} + o2*fuel{+1} + (1-o1-o2)*(dl_poil + dl_uah_usd - dl_reer_tnd) + o3*l_gdp_gap + o4*l_reer_gap{-1} - o5*l_roil_gap` | `dl_cpi_fuel`, `l_cpi_fuel`, `d4l_cpi_fuel` | `res_dl_cpi_fuel` | o1–o5 |
 | 3 Policy | Rule: `i_pol = c1*i_pol{-1} + (1-c1)*(neutral + c2*(d4l_cpi - target) + c3*gap)` | `i_pol` | `res_i_pol` | c1, c2, c3 |
 | 3 | Real rate `i_pol - d4l_cpi{+3}`; neutral `r_tnd + d4l_cpi{+3}`; real = trend + gap | `r_cb_ref`, `i_pol_neutral`, `r_cb_ref_gap` | — | — |
-| 3 | Neutral real rate, AR to `ss_r_cb_ref_tnd` | `r_cb_ref_tnd` | `res_r_cb_ref_tnd` | rho_r_tnd |
+| 3 | Neutral real rate: `rho*r_tnd{-1} + (1-rho)*((ss_i_w - ss_dl_cpiw) + prem_uip + dl_reer_tnd{+1})` (NBU eq. 8) | `r_cb_ref_tnd` | `res_r_cb_ref_tnd` | rho_r_tnd |
 | 4 Exchange rate | UIP: `l_uah_usd = l_uah_usd{+1} + (i_w - i_pol + prem_uip)/4` | `l_uah_usd` | `res_l_uah_usd` | — |
 | 4 | Risk premium, foreign rate, foreign inflation: AR to steady state | `prem_uip`, `i_w`, `dl_cpiw` | `res_prem_uip`, `res_i_w`, `res_dl_cpiw` | rho_prem, rho_i_w, rho_cpiw |
 | 4 | Growth rates from levels | `dl_uah_usd`, `l_cpiw` | — | — |

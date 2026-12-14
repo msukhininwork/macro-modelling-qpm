@@ -26,6 +26,9 @@ ovr = struct();
 % No break in the REER trend in 2014-15: the NBU reads the 2014-15 devaluation as a return
 % to trend after years of overvaluation under the fixed rate (negative REER gaps in
 % 2010-2014), Grui & Vdovychenko 2019, p. 23-24
+% COVID-19 lockdown (2020Q2-Q3): a temporary fall, not a loss of potential. Without this
+% the filter cut potential growth in 2020 and saw a large positive gap in 2021
+ovr.std_res_l_gdp_gap = Series(qq(2020,2):qq(2020,3), 5);
 % --- Monetary regimes ------------------------------------------------------------
 % The rule in the model is inflation targeting: formally adopted in 2015 with a float from
 % mid-2015 (Grui & Vdovychenko 2019), so it describes policy from 2016. Before it (fixed
@@ -60,11 +63,12 @@ subplot(2,3,6); plot([h.r_cb_ref_gap, h.prem_uip], 'LineWidth', 2); grid on; tit
 exportgraphics(gcf, 'results/filter_main.png');
 
 % Checks (lecture 7) and outside estimates of the output gap, annual averages:
-% IMF Country Report 22/323 (Oct 2022): 2021 -1.2, 2022 -8.2; NBU Inflation Report:
+% IMF Country Report 22/323 (Oct 2022): 2020 -3.0, 2021 -1.2, 2022 -8.2 (a projection made
+% with GDP -35% for 2022; actual -29.1%, so the true gap was smaller); NBU Inflation Report:
 % in 2024 GDP close to potential (gap about 0); KSE Macro Handbook Q4 2026: 2026 -2.6
 yr = @(y) mean(h.l_gdp_gap(qq(y,1):qq(y,4)));
-fprintf('Output gap, annual average:  2021 %+.1f (IMF -1.2)  2022 %+.1f (IMF -8.2)  2024 %+.1f (NBU ~0)\n', ...
-    yr(2021), yr(2022), yr(2024));
+fprintf('Output gap, annual average:  2020 %+.1f (IMF -3.0)  2021 %+.1f (IMF -1.2)  2022 %+.1f (IMF -8.2)  2024 %+.1f (NBU ~0)\n', ...
+    yr(2020), yr(2021), yr(2022), yr(2024));
 fprintf('Output gap 2021Q4 %+.1f, 2022Q2 %+.1f, 2026Q3 %+.1f (Handbook KSE 2026: about -2.6)\n', ...
     h.l_gdp_gap(qq(2021,4)), h.l_gdp_gap(qq(2022,2)), h.l_gdp_gap(lastHist));
 fprintf('Average gaps 2010-2026: output %+.2f, REER %+.2f, real rate %+.2f (should be near 0)\n', ...

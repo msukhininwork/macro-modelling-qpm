@@ -16,7 +16,7 @@ Sources: **[C]** class model (ua_model_09, classes 08–09), **[N]** NBU QPM (Gr
 | ss_prem_uip | 5 | risk premium after the war | [C]; [N] uses 4 pre-war. Data [D]: average 7.5 in 2010–2021 (incl. 2014–15 crisis); 5 assumes partial normalisation | — |
 | ss_i_w | 3 | foreign (Fed) rate | [C]; Fed rate 3.3 in 2026 [D] | — |
 | ss_dl_cpiw | 3 | foreign inflation in USD | [C]; data [D] average 2.3 in 2004–2026 (our proxy is noisy) | — |
-| ss_r_cb_ref_tnd | 4 | neutral real rate | **derived**, not chosen: r̄ = (i_w − π_w) + prem + Δz̄ = 0 + 5 − 1 | a01: UIP check 3 + 5 + 1 = 9 |
+| neutral real rate | 4 in steady state | not a parameter: each quarter r̄ moves towards (i_w − π_w) + prem_uip + Δz̄{+1}, smoothed with the course persistence 0.9 (NBU eq. 8, p. 17–18). With a constant 4 (first version) the real rate gap averaged +8 to +10 pp in 2016–2026: wartime premia of 7–30 pp were not in the neutral rate | a01: UIP check 3 + 5 + 1 = 9 |
 
 ## Short-run coefficients
 
@@ -93,6 +93,7 @@ Tunes (larger std only in these quarters, a04):
 
 | Shock | Quarters | Std | Why |
 |---|---|---|---|
+| res_l_gdp_gap | 2020Q2–Q3 | 5 | COVID-19 lockdown is temporary: without it the filter cut potential in 2020 and showed a gap of +4.7 in 2021 (IMF 22/323: −1.2) |
 | res_i_pol | 2010Q1–2015Q4 / 2022Q1–2023Q2 | 5 | no inflation targeting yet (IT from 2016); war freeze at 25% |
 | res_l_uah_usd | 2010Q1–2013Q4 / 2022Q1–2023Q3 | 5 | fixed exchange rate: UIP does not hold |
 

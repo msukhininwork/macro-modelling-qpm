@@ -72,7 +72,7 @@
 
 !parameters
 % steady state
-ss_dl_cpi_tar, ss_dl_gdp_tnd, ss_r_cb_ref_tnd
+ss_dl_cpi_tar, ss_dl_gdp_tnd
 ss_prem_uip, ss_i_w, ss_dl_cpiw, ss_dl_reer_tnd
 % IS curve
 a1, a2, a3
@@ -139,7 +139,12 @@ i_pol         = c1*i_pol{-1} + (1-c1)*(i_pol_neutral + c2*(d4l_cpi - ss_dl_cpi_t
 r_cb_ref      = i_pol - d4l_cpi{+3};
 i_pol_neutral = r_cb_ref_tnd + d4l_cpi{+3};
 r_cb_ref      = r_cb_ref_tnd + r_cb_ref_gap;
-r_cb_ref_tnd  = rho_r_tnd*r_cb_ref_tnd{-1} + (1-rho_r_tnd)*ss_r_cb_ref_tnd + res_r_cb_ref_tnd;
+%   Neutral real rate: long-run real UIP (NBU QPM eq. 8, p. 17-18): world real rate + risk
+%   premium + expected trend real depreciation, smoothed with the course persistence 0.9.
+%   Steady state: (3 - 3) + 5 + (-1) = 4, as the constant in the course model
+r_cb_ref_tnd  = rho_r_tnd*r_cb_ref_tnd{-1} ...
+              + (1-rho_r_tnd)*((ss_i_w - ss_dl_cpiw) + prem_uip + dl_reer_tnd{+1}) ...
+              + res_r_cb_ref_tnd;
 
 % BLOCK 4. EXCHANGE RATE AND THE WORLD
 %   UIP (quarterly step, so annual rates /4)
