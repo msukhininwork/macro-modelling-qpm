@@ -4,7 +4,7 @@
 % (Grui & Vdovychenko 2019, eq. 2-4, coefficients from their table 2), a world oil
 % price block (class 09), a fiscal impulse in the IS curve (NBU QPM eq. 1),
 % and a judgmental level break in potential GDP for the war
-% (NBU practice: "a drop in potential GDP in early 2015", Grui & Vdovychenko 2019, p. 20).
+% (NBU practice: "a drop in potential GDP in early 2015", Grui & Vdovychenko 2019, p. 23).
 % Parameter values are set in a01_model.m; see models/README.md for the table.
 %
 % Prefixes: l_ = 100*log level, dl_ = q-o-q growth annualised, d4l_ = y-o-y growth,

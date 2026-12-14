@@ -79,7 +79,7 @@ Only the ratios matter: they decide how the filter splits a move in the data. Wi
 | res_l_roil_gap / res_dl_roil_tnd | 10 / 1 | Brent swings are mostly cyclical |
 | res_l_gdp_tnd_brk | — | not a random shock: observed exactly, set in a04 (below) |
 
-**War breaks in the level of potential GDP** (a04, variable `l_gdp_tnd_brk`, observed exactly). A growth shock would spread the break over many quarters and let the smoother start it before the event (first version: potential already falling in 2021, output gap 2021Q4 +5.3 vs IMF −1.2). NBU practice: "a drop in potential GDP in early 2015" [N, p. 20].
+**War breaks in the level of potential GDP** (a04, variable `l_gdp_tnd_brk`, observed exactly). A growth shock would spread the break over many quarters and let the smoother start it before the event (first version: potential already falling in 2021, output gap 2021Q4 +5.3 vs IMF −1.2). NBU practice: "a drop in potential GDP in early 2015" [N, p. 23].
 
 | Quarters | Break, 100·log | Why this size |
 |---|---|---|

@@ -8,7 +8,7 @@ load('results/data.mat'); load('results/model.mat');
 % it before the event (potential falling already in 2021). War is a one-off loss of
 % territory, capital and labour, so we cut the level of potential in the quarter it
 % happened, as the NBU does ("a drop in potential GDP in early 2015", Grui & Vdovychenko
-% 2019, p. 20). Sizes, 100*log points (about % of potential):
+% 2019, p. 23). Sizes, 100*log points (about % of potential):
 %   2014Q3-2015Q1: -10 in total. Occupied Donbas produced about 10% of GDP (Aslund,
 %                  Atlantic Council 2015); Crimea (3.7%) is not in the data, Ukrstat
 %                  excludes it from 2014 on a comparable basis. Spread over the quarters
