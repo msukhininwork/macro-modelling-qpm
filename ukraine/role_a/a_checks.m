@@ -8,8 +8,10 @@ diary('results/checks.txt'); diary on;
 pf = {'FAIL', 'PASS'};
 
 %% 1. Stability: a unique stable solution
-flag = isstationary(m);
-fprintf('1. Model solved, stationary in gaps: %s\n', pf{1 + double(flag)});
+% Levels (l_gdp, l_cpi, ...) have unit roots by design, so isstationary(m) is false.
+% What matters: a unique stable solution, and gaps return to zero (checked in step 3).
+[~, flag] = solve(m);
+fprintf('1. Unique stable solution: %s (unit roots in levels are expected)\n', pf{1 + double(all(flag))});
 eigs = abs(eig(m));
 fprintf('   largest stable root: %.3f (closer to 1 = slower return)\n', max(eigs(eigs < 1 - 1e-6)));
 
