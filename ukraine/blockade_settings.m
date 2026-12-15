@@ -11,5 +11,7 @@ S.gapTarget = -1.8;   % output gap in a half-year blockade, pp: NBU -0.9% of ann
 S.gdpShock  = -1.0;   % starting value; rescaled to hit gapTarget when calibrate = true
 S.calibrate = true;
 S.premShock = 1.5;    % risk premium, pp a year, each quarter of the blockade (role C: size from H2 2026)
-S.foodShock = 0;      % food inflation, pp a year (0: grain stayed home, but energy and logistics outweighed)
+S.foodShock = 1.8;    % cost shock to food inflation, pp a year (role C, docs/scenario.md): bread +21% y-o-y while
+                      % wheat fell, so logistics and energy costs; sized so that inflation in 2027Q4 is
+                      % +0.5...0.7 pp vs base (NBU: +0.7 for all 2026 attacks, an upper bound)
 S.oilShock  = 0;      % optional: real oil price gap, % (attacks on refineries, world prices)

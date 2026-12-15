@@ -31,4 +31,4 @@ Steady state: inflation 5, potential 4, neutral real rate 4, neutral policy rate
 
 ## Blockade shocks (`blockade_settings.m`)
 
-Base: 2026Q4–2027Q2 (ports blocked until mid-2027, as in the NBU base). Scenario: also 2027Q3–Q4. Same shocks every quarter of the blockade: `res_l_gdp_gap` (calibrated to −1.8 pp of output gap), `res_prem_uip` (+1.5 pp), `res_dl_cpi_food` (0), optional `res_l_roil_gap`.
+Base: 2027Q1–Q2 (ports blocked until mid-2027, as in the NBU base; 2026Q4 is in the data). Scenario: also 2027Q3–Q4. Same shocks every quarter of the blockade: `res_l_gdp_gap` (calibrated to −1.8 pp of output gap), `res_prem_uip` (+1.5 pp), `res_dl_cpi_food` (+1.8, cost shock; sizes and sources in `docs/scenario.md`, role C), optional `res_l_roil_gap`.
