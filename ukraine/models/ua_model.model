@@ -1,0 +1,197 @@
+% QPM for Ukraine, team project 1 (base forecast to 2029Q4 + blockade scenario)
+% Built on the class 09 base model (blocks 1-5) with all coefficients as named
+% parameters, inflation split into core, food and fuel (transport) as in the NBU QPM
+% (Grui & Vdovychenko 2019, eq. 2-4, coefficients from their table 2), a world oil
+% price block (class 09), a fiscal impulse in the IS curve (NBU QPM eq. 1),
+% and a judgmental level break in potential GDP for the war
+% (NBU practice: "a drop in potential GDP in early 2015", Grui & Vdovychenko 2019, p. 23).
+% Parameter values are set in a01_model.m; see models/README.md for the table.
+%
+% Prefixes: l_ = 100*log level, dl_ = q-o-q growth annualised, d4l_ = y-o-y growth,
+%           i_, r_ = rates in % a year, prem_ = risk premium, _tnd = trend, _gap = gap
+% Timing:   x{-1} = last quarter, x{+1} = next quarter (model-consistent expectation)
+
+!transition_variables
+'Real GDP'                      l_gdp
+'Real GDP Trend'                l_gdp_tnd
+'Real GDP Trend Growth'         dl_gdp_tnd
+'Potential GDP Level Break'     l_gdp_tnd_brk
+'Real GDP Gap'                  l_gdp_gap
+'Fiscal Impulse, % of GDP'      fimp
+'Headline CPI'                  l_cpi
+'Inflation, q-o-q annualised'   dl_cpi
+'Inflation, y-o-y'              d4l_cpi
+'Policy Rate'                   i_pol
+'Neutral Policy Rate'           i_pol_neutral
+'Real Rate'                     r_cb_ref
+'Neutral Real Rate'             r_cb_ref_tnd
+'Real Rate Gap'                 r_cb_ref_gap
+'Risk Premium'                  prem_uip
+'Risk Premium Trend'            prem_tnd
+'Risk Premium Gap'              prem_gap
+'UAH/USD'                       l_uah_usd
+'UAH/USD Growth'                dl_uah_usd
+'Foreign CPI'                   l_cpiw
+'Foreign Inflation'             dl_cpiw
+'Foreign Interest Rate'         i_w
+'REER'                          l_reer
+'REER Growth'                   dl_reer
+'REER Trend'                    l_reer_tnd
+'REER Trend Growth'             dl_reer_tnd
+'REER Gap'                      l_reer_gap
+'Core CPI'                      l_cpi_core
+'Core Inflation, q-o-q ann.'    dl_cpi_core
+'Food CPI'                      l_cpi_food
+'Food Inflation, q-o-q ann.'    dl_cpi_food
+'Food Inflation, y-o-y'         d4l_cpi_food
+'Fuel (Transport) CPI'          l_cpi_fuel
+'Fuel Inflation, q-o-q ann.'    dl_cpi_fuel
+'Fuel Inflation, y-o-y'         d4l_cpi_fuel
+'Oil Price, USD'                l_poil
+'Oil Price Growth'              dl_poil
+'Real Oil Price'                l_roil
+'Real Oil Price Trend'          l_roil_tnd
+'Real Oil Price Trend Growth'   dl_roil_tnd
+'Real Oil Price Gap'            l_roil_gap
+
+!transition_shocks
+'Demand shock'                  res_l_gdp_gap
+'Fiscal impulse'                res_fimp
+'Potential growth shock'        res_dl_gdp_tnd
+'Potential level break'         res_l_gdp_tnd_brk
+'Core cost-push shock'          res_dl_cpi_core
+'Food price shock'              res_dl_cpi_food
+'Fuel price shock'              res_dl_cpi_fuel
+'Policy shock'                  res_i_pol
+'Neutral rate shock'            res_r_cb_ref_tnd
+'Risk premium shock (temporary)' res_prem_uip
+'Risk premium trend shock'      res_prem_tnd
+'Exchange rate shock'           res_l_uah_usd
+'Foreign rate shock'            res_i_w
+'Foreign inflation shock'       res_dl_cpiw
+'REER trend shock'              res_dl_reer_tnd
+'Oil price shock'               res_l_roil_gap
+'Oil price trend shock'         res_dl_roil_tnd
+
+!parameters
+% steady state
+ss_dl_cpi_tar, ss_dl_gdp_tnd
+ss_prem_uip, ss_i_w, ss_dl_cpiw, ss_dl_reer_tnd
+% IS curve
+a1, a2, a3
+% Phillips curves: core (b), food (f), fuel (o); CPI basket weights
+b1, b2, b3, b4
+f1, f2, f3, f4
+o1, o2, o3, o4, o5
+w_food, w_fuel
+% policy rule
+c1, c2, c3
+% persistence of trends and foreign variables
+rho_gdp_tnd, rho_r_tnd, rho_prem, rho_prem_tnd, rho_i_w, rho_cpiw, rho_reer_tnd
+% world oil price (class 09 block)
+ss_dl_roil_tnd, rho_roil_gap, rho_roil_tnd
+
+!transition_equations
+% BLOCK 1. OUTPUT
+%   IS curve: persistence + real monetary conditions + fiscal impulse (NBU QPM eq. 1)
+l_gdp_gap   = a1*l_gdp_gap{-1} + a2*(l_reer_gap - r_cb_ref_gap) + a3*fimp + res_l_gdp_gap;
+%   Fiscal impulse = change in the budget deficit, % of GDP (+ = fiscal expansion).
+%   Exogenous white noise, as in the NBU QPM: zero in the forecast = neutral fiscal stance
+fimp        = res_fimp;
+dl_gdp_tnd  = rho_gdp_tnd*dl_gdp_tnd{-1} + (1-rho_gdp_tnd)*ss_dl_gdp_tnd + res_dl_gdp_tnd;
+l_gdp       = l_gdp_tnd + l_gdp_gap;
+%   Potential level = last quarter + trend growth + a one-off break (war: lost territory,
+%   capital and labour). The break is zero except in the quarters set in a04_filter.m
+l_gdp_tnd   = l_gdp_tnd{-1} + dl_gdp_tnd/4 + l_gdp_tnd_brk;
+l_gdp_tnd_brk = res_l_gdp_tnd_brk;
+
+% BLOCK 2. INFLATION: three components, each with its own Phillips curve
+%   Headline = basket-weighted sum (Ukrstat weights)
+dl_cpi      = w_food*dl_cpi_food + w_fuel*dl_cpi_fuel + (1-w_food-w_fuel)*dl_cpi_core;
+dl_cpi      = 4*(l_cpi - l_cpi{-1});
+d4l_cpi     = l_cpi - l_cpi{-4};
+
+%   Core: demand-driven; inertia + expectations + target anchor (weights sum to 1)
+%   + real marginal costs (output gap, REER gap)
+dl_cpi_core = b1*dl_cpi_core{-1} + b2*dl_cpi_core{+1} + (1-b1-b2)*ss_dl_cpi_tar ...
+            + b3*l_gdp_gap + b4*l_reer_gap + res_dl_cpi_core;
+dl_cpi_core = 4*(l_cpi_core - l_cpi_core{-1});
+
+%   Food (NBU QPM eq. 3): inertia + expectations + imported food prices in hryvnias
+%   + output gap + REER gap. NBU uses the FAO world food index; we have no FAO series,
+%   so imported prices are trade partners' inflation (as in the NBU core equation 2)
+dl_cpi_food = f1*dl_cpi_food{-1} + f2*dl_cpi_food{+1} ...
+            + (1-f1-f2)*(dl_cpiw + dl_uah_usd - dl_reer_tnd) ...
+            + f3*l_gdp_gap + f4*l_reer_gap{-1} + res_dl_cpi_food;
+dl_cpi_food = 4*(l_cpi_food - l_cpi_food{-1});
+d4l_cpi_food = l_cpi_food - l_cpi_food{-4};
+
+%   Fuel (NBU QPM eq. 4, petrol): imported, so a large direct pass-through of oil prices
+%   in hryvnias + output gap + REER gap - oil price gap (an oil price above trend is
+%   expected to fall back, so it is passed through less). The -dl_reer_tnd term keeps
+%   fuel inflation = target in the steady state
+dl_cpi_fuel = o1*dl_cpi_fuel{-1} + o2*dl_cpi_fuel{+1} ...
+            + (1-o1-o2)*(dl_poil + dl_uah_usd - dl_reer_tnd) ...
+            + o3*l_gdp_gap + o4*l_reer_gap{-1} - o5*l_roil_gap + res_dl_cpi_fuel;
+dl_cpi_fuel = 4*(l_cpi_fuel - l_cpi_fuel{-1});
+d4l_cpi_fuel = l_cpi_fuel - l_cpi_fuel{-4};
+
+% BLOCK 3. MONETARY POLICY
+%   Taylor-type rule with smoothing; real rate from expected y-o-y inflation a year ahead
+i_pol         = c1*i_pol{-1} + (1-c1)*(i_pol_neutral + c2*(d4l_cpi - ss_dl_cpi_tar) + c3*l_gdp_gap) + res_i_pol;
+r_cb_ref      = i_pol - d4l_cpi{+3};
+i_pol_neutral = r_cb_ref_tnd + d4l_cpi{+3};
+r_cb_ref      = r_cb_ref_tnd + r_cb_ref_gap;
+%   Neutral real rate: long-run real UIP (NBU QPM eq. 8, p. 17-18): world real rate + risk
+%   premium TREND + expected trend real depreciation, smoothed with the course persistence 0.9.
+%   A temporary premium shock does not move it (NBU QPM p. 27: long-term UIP is not affected).
+%   Steady state: (3 - 3) + 5 + (-1) = 4, as the constant in the course model
+r_cb_ref_tnd  = rho_r_tnd*r_cb_ref_tnd{-1} ...
+              + (1-rho_r_tnd)*((ss_i_w - ss_dl_cpiw) + prem_tnd + dl_reer_tnd{+1}) ...
+              + res_r_cb_ref_tnd;
+
+% BLOCK 4. EXCHANGE RATE AND THE WORLD
+%   UIP (quarterly step, so annual rates /4)
+l_uah_usd   = l_uah_usd{+1} + (i_w - i_pol + prem_uip)/4 + res_l_uah_usd;
+dl_uah_usd  = 4*(l_uah_usd - l_uah_usd{-1});
+%   Risk premium = trend + gap (NBU QPM p. 19 decomposes it inside the model).
+%   Gap: course persistence 0.7; trend: course persistence of trends 0.8
+prem_uip    = prem_tnd + prem_gap;
+prem_gap    = rho_prem*prem_gap{-1} + res_prem_uip;
+prem_tnd    = rho_prem_tnd*prem_tnd{-1} + (1-rho_prem_tnd)*ss_prem_uip + res_prem_tnd;
+i_w         = rho_i_w*i_w{-1} + (1-rho_i_w)*ss_i_w + res_i_w;
+dl_cpiw     = rho_cpiw*dl_cpiw{-1} + (1-rho_cpiw)*ss_dl_cpiw + res_dl_cpiw;
+dl_cpiw     = 4*(l_cpiw - l_cpiw{-1});
+
+% BLOCK 5. REAL EXCHANGE RATE (+ = real depreciation of the hryvnia)
+l_reer      = l_uah_usd + l_cpiw - l_cpi;
+dl_reer     = 4*(l_reer - l_reer{-1});
+dl_reer_tnd = rho_reer_tnd*dl_reer_tnd{-1} + (1-rho_reer_tnd)*ss_dl_reer_tnd + res_dl_reer_tnd;
+dl_reer_tnd = 4*(l_reer_tnd - l_reer_tnd{-1});
+l_reer      = l_reer_tnd + l_reer_gap;
+
+% WORLD OIL PRICE (Brent, USD), same structure (class 09)
+dl_poil      = 4*(l_poil - l_poil{-1});
+l_roil       = l_poil - l_cpiw;
+l_roil       = l_roil_tnd + l_roil_gap;
+l_roil_gap   = rho_roil_gap*l_roil_gap{-1} + res_l_roil_gap;
+dl_roil_tnd  = rho_roil_tnd*dl_roil_tnd{-1} + (1-rho_roil_tnd)*ss_dl_roil_tnd + res_dl_roil_tnd;
+dl_roil_tnd  = 4*(l_roil_tnd - l_roil_tnd{-1});
+
+!measurement_variables
+L_GDP, L_CPI, L_UAH_USD, PREM_UIP, I_POL, L_CPIW, I_W, L_CPI_FOOD, L_CPI_FUEL, L_POIL, FIMP
+BRK_L_GDP_TND
+
+!measurement_equations
+L_GDP     = l_gdp;
+L_CPI     = l_cpi;
+L_UAH_USD = l_uah_usd;
+PREM_UIP  = prem_uip;
+I_POL     = i_pol;
+L_CPIW    = l_cpiw;
+I_W       = i_w;
+L_CPI_FOOD = l_cpi_food;
+L_CPI_FUEL = l_cpi_fuel;
+L_POIL    = l_poil;
+FIMP      = fimp;
+BRK_L_GDP_TND = l_gdp_tnd_brk;   % judgment: the war break, set in a04_filter.m
