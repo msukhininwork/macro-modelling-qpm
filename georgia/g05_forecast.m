@@ -35,7 +35,7 @@ for r = 1:3
     lev = exp(x.l_gdp/100);
     for k = 1:3
         q = qq(years(k),1):qq(years(k),4); q0 = qq(years(k)-1,1):qq(years(k)-1,4);
-        cpi(k)  = mean(x.d4l_cpi(q));
+        cpi(k)  = mean(100*(exp(x.d4l_cpi(q)/100) - 1));   % model y-o-y is 100*log; the NBG reports simple % changes
         rate(k) = mean(x.i_pol(q));
         gdp(k)  = 100*(sum(lev(q))/sum(lev(q0)) - 1);
     end
