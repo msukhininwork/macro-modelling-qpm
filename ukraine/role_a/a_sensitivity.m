@@ -8,6 +8,10 @@ rngF = firstFore:lastFore;
 
 runs = { ...   % parameter, value, why
     'base',          NaN,  'as in a01';
+    'a1',            0.7,  'NBU QPM value (ours 0.55)';
+    'c1',            0.6,  'NBU QPM value (ours 0.8)';
+    'c2',            2,    'NBU QPM value (ours 2.5)';
+    'NBU_all',       NaN,  'a1 = 0.7, c1 = 0.6, c2 = 2 together';
     'c2',            1.5,  'weaker reaction to inflation';
     'c2',            3.5,  'stronger reaction to inflation';
     'a2',            0.20, 'monetary policy works twice as strongly';
@@ -19,8 +23,12 @@ runs = { ...   % parameter, value, why
 rows = {};
 for k = 1:size(runs, 1)
     mk = m; pk = p;
-    if ~isnan(runs{k,2})
+    if strcmp(runs{k,1}, 'NBU_all')
+        pk.a1 = 0.7; pk.c1 = 0.6; pk.c2 = 2;
+    elseif ~isnan(runs{k,2})
         pk.(runs{k,1}) = runs{k,2};
+    end
+    if ~strcmp(runs{k,1}, 'base')
         mk = assign(mk, pk);
         [mk, flag] = solve(mk);
         if ~all(flag)                     % no unique stable solution: skip this run
