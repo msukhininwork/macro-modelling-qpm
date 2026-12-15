@@ -14,9 +14,9 @@ Run: `main_ukraine` + `role_a/a_checks`, `a_compare_nbu`, `a_cost_shock`, `a_sen
 | food +1 | inflation +, rate + | OK | OK |
 | risk premium +1 | UAH depreciates, inflation + | OK | OK |
 | fiscal impulse +1 | gap + | OK | OK |
-| oil price gap +10% | fuel inflation: **largest response negative** | **FAIL** | OK |
+| oil price gap +10% | fuel inflation: +2 on impact, then y-o-y negative | expected (see below) | OK |
 
-Oil: fuel equation has `+(1−o1−o2)·dl_poil − o5·l_roil_gap`. The oil gap decays (rho 0.8), so after the first quarter `dl_poil` is negative while `−o5·gap` stays negative for years: the net y-o-y effect is negative. Reported to B (issues.md): check the timing of the gap term (NBU uses it to damp pass-through, not to reverse it), e.g. use `l_roil_gap{-1}` or a smaller o5.
+Oil: the script flags the sign because the largest response is negative, but this follows the NBU QPM (Grui & Vdovychenko 2019, p. 15, eq. 4: minus before the oil price gap). The oil shock is temporary (persistence 0.8): fuel prices rise first (+2), then the price falls back from the peak, so y-o-y fuel inflation turns negative a year later. The negative part is stronger in our model because fuel expectations are fuel inflation itself (as in the class model), while the NBU uses expectations of headline inflation. Equation kept as is: it matches the NBU, the scenario does not use oil shocks (`oilShock = 0`). Known limitation, recorded in `docs/issues.md`.
 
 ## 3. Filter (2010–2026)
 - Output gap: 2020Q2 −5.6, 2021 +2.4 (IMF −1.2), 2022Q2 −16.5, 2026Q4 −1.8; 2026 average −2.3 (KSE Handbook ≈ −2.6). War and COVID episodes are plausible; 2021 is too positive.
