@@ -13,7 +13,7 @@ runs = { ...   % parameter, value, why
     'a2',            0.20, 'monetary policy works twice as strongly';
     'ss_prem_uip',   4,    'pre-war premium (NBU)';
     'ss_dl_gdp_tnd', 3,    'lower potential growth';
-    'f1',            0.60, 'more inertia in food prices';
+    'f1',            0.44, 'more inertia in food prices (f1+f2 must stay < 1)';
     'b2',            0.30, 'weaker forward-looking expectations (b1+b2 < 1 stays)'};
 
 rows = {};
@@ -21,7 +21,13 @@ for k = 1:size(runs, 1)
     mk = m; pk = p;
     if ~isnan(runs{k,2})
         pk.(runs{k,1}) = runs{k,2};
-        mk = assign(mk, pk); mk = solve(mk); mk = sstate(mk);
+        mk = assign(mk, pk);
+        [mk, flag] = solve(mk);
+        if ~all(flag)                     % no unique stable solution: skip this run
+            fprintf('SKIP %s = %g: model has no unique stable solution\n', runs{k,1}, runs{k,2});
+            continue
+        end
+        mk = sstate(mk);
     end
     sh   = blockade_shocks(mk, h, rngF, S);
     base = run_shocks(mk, h, rngF, sh, {S.baseBlockade});
