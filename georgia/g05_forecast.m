@@ -13,7 +13,7 @@ rngF = firstFore:lastFore;
 fc = simulate(m, h, rngF, 'prependInput', true);
 
 % (b) Fed rate as assumed by the NBG
-rngX = firstFore:qq(2027,4);
+rngX = firstFore:qq(2028,4);
 hb = h; hb.i_w(rngX) = 4;          % NBG report: Fed at 4% (Sept 2026); update when role 3 has the NBG path
 pl = Plan.forModel(m, rngF);
 pl = exogenize(pl, rngX, 'i_w');
