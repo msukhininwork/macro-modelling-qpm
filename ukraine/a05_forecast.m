@@ -14,7 +14,7 @@ fprintf('Base: blockade %s-%s, per quarter: demand %.2f, premium %+.1f, food %+.
     dat2char(S.baseBlockade(1)), dat2char(S.baseBlockade(end)), ...
     sh.res_l_gdp_gap, sh.res_prem_uip, sh.res_dl_cpi_food);
 
-% --- Annual numbers for the comparison with the NBU (role A) ----------------------
+% --- Annual numbers for the comparison with the NBU --------------------------
 years = 2026:2029;
 tab = zeros(numel(years), 6);
 for k = 1:numel(years)

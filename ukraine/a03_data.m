@@ -1,5 +1,5 @@
 %% 3. Data: from the raw CSV to what the model observes
-% Data: data/ua_data.csv (updated to 2026Q3, see data/README.md)
+% Data: data/ua_data.csv (to 2026Q4, partial; see data/README.md)
 % Output: results/data.mat (d and the ranges used by all later scripts)
 cd(fileparts(mfilename('fullpath')));
 if ~exist('results', 'dir'), mkdir('results'); end

@@ -1,6 +1,6 @@
 %% 0. Setup: put IRIS on the path and start it (run at the start of every MATLAB session)
-% In MATLAB Online IRIS usually sits in the root of MATLAB Drive. If yours is elsewhere,
-% add its folder to the list below.
+% In MATLAB Online IRIS usually sits in the root of MATLAB Drive. Other locations:
+% add the folder to the list below.
 
 if isempty(which('iris.startup'))
     candidates = { ...

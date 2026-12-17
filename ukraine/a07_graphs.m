@@ -1,4 +1,4 @@
-%% 7. Inflation decomposition by CPI component: food, fuel, core (role C)
+%% 7. Inflation decomposition by CPI component: food, fuel, core
 % Run after a06_scenario.m. Uses results/scenario.mat (base, scen, shockRange)
 % and basket weights from results/model.mat (p.w_food, p.w_fuel).
 % Output: results/scen_decomp_components.png, results/scen_decomp_components.csv
