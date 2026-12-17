@@ -1,7 +1,7 @@
 %% 5. Forecast 2026Q4-2029Q3 and the annual numbers for the NBG comparison
 % Run g04_filter.m first
 % (a) base: the model alone, no future shocks
-% (b) NBG assumption for the Fed rate (4% to end-2027) put in with a Plan
+% (b) NBG assumption for the Fed rate (4% to end-2028) put in with a Plan
 % (n8) sensitivity: neutral nominal rate 8% instead of 7% (IMF estimates 7.5-8.25)
 cd(fileparts(mfilename('fullpath')));
 load('results/filter.mat'); load('results/data.mat'); load('results/model.mat');
