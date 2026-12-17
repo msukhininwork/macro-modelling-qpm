@@ -1,0 +1,116 @@
+% Georgia (Project 2) + FOOD block
+%
+% Prefixes: l_ = 100*log level, dl_ = q-o-q growth annualised, d4l_ = y-o-y growth,
+%           i_, r_ = rates in % a year, prem_ = risk premium, _tnd = trend, _gap = gap
+
+!transition_variables
+'Real GDP'                      l_gdp
+'Real GDP Trend'                l_gdp_tnd
+'Real GDP Trend Growth'         dl_gdp_tnd
+'Real GDP Gap'                  l_gdp_gap
+'Headline CPI'                  l_cpi
+'Inflation, q-o-q annualised'   dl_cpi
+'Inflation, y-o-y'              d4l_cpi
+'Policy Rate'                   i_pol
+'Neutral Policy Rate'           i_pol_neutral
+'Real Rate'                     r_cb_ref
+'Neutral Real Rate'             r_cb_ref_tnd
+'Real Rate Gap'                 r_cb_ref_gap
+'Risk Premium'                  prem_uip
+'GEL/USD (name kept from UA)'   l_uah_usd
+'GEL/USD Growth'                dl_uah_usd
+'REER'                          l_reer
+'REER Growth'                   dl_reer
+'REER Trend'                    l_reer_tnd
+'REER Trend Growth'             dl_reer_tnd
+'REER Gap'                      l_reer_gap
+'Foreign CPI'                   l_cpiw
+'Foreign Inflation'             dl_cpiw
+'Foreign Interest Rate'         i_w
+'World food price, USD'                         l_pfood       % NEW
+'World food price growth, q-o-q annualised'     dl_pfood      % NEW
+'Real food price (USD price / foreign CPI)'     l_rfood       % NEW
+'Real food price trend'                         l_rfood_tnd   % NEW
+'Real food price trend growth'                  dl_rfood_tnd  % NEW
+'Real food price gap'                           l_rfood_gap   % NEW
+
+!transition_shocks
+res_l_gdp_gap, res_dl_gdp_tnd, res_dl_cpi, res_i_pol, res_prem_uip, res_l_uah_usd
+res_dl_reer_tnd, res_dl_cpiw, res_i_w, res_r_cb_ref_tnd
+res_l_rfood_gap, res_dl_rfood_tnd                                              % NEW
+
+!parameters
+'Inflation target'                  ss_dl_cpi_tar
+'Potential growth'                  ss_dl_gdp_tnd
+'REER trend growth (Balassa-Samuelson)' ss_dl_reer_tnd
+'Risk premium'                      ss_prem_uip
+'Foreign interest rate'             ss_i_w
+'Foreign inflation'                 ss_dl_cpiw
+'Neutral real rate'                 ss_r_cb_ref_tnd
+'Policy rate smoothing'             rho_i            % GE
+'Exchange rate in Phillips curve'   b_reer           % GE
+'Real food price trend growth, long run'  ss_dl_rfood_tnd   % NEW
+'Food gap in Phillips curve'              c_food            % NEW
+
+!transition_equations
+% IS CURVE AND POTENTIAL GDP
+l_gdp_gap    = 0.55*l_gdp_gap{-1} + 0.1*(l_reer_gap - r_cb_ref_gap) + res_l_gdp_gap;
+dl_gdp_tnd   = 0.8*dl_gdp_tnd{-1} + 0.2*ss_dl_gdp_tnd + res_dl_gdp_tnd;
+l_gdp        = l_gdp_tnd + l_gdp_gap;
+dl_gdp_tnd   = 4*(l_gdp_tnd - l_gdp_tnd{-1});
+
+% PHILLIPS CURVE (+ food gap)
+dl_cpi       = 0.35*dl_cpi{-1} + 0.2*ss_dl_cpi_tar + 0.45*dl_cpi{+1} ...
+             + 0.2*l_gdp_gap + b_reer*l_reer_gap ...
+             + c_food*l_rfood_gap ...                                         % NEW
+             + res_dl_cpi;
+dl_cpi       = 4*(l_cpi - l_cpi{-1});
+d4l_cpi      = l_cpi - l_cpi{-4};
+
+% POLICY RULE AND THE NEUTRAL RATE
+i_pol        = rho_i*i_pol{-1} ...
+             + (1-rho_i)*(i_pol_neutral + 2.5*(d4l_cpi - ss_dl_cpi_tar) + 0.4*l_gdp_gap) + res_i_pol;
+r_cb_ref     = i_pol - d4l_cpi{+3};
+i_pol_neutral = r_cb_ref_tnd + d4l_cpi{+3};
+r_cb_ref     = r_cb_ref_tnd + r_cb_ref_gap;
+r_cb_ref_tnd = 0.9*r_cb_ref_tnd{-1} + 0.1*ss_r_cb_ref_tnd + res_r_cb_ref_tnd;
+
+% EXCHANGE RATE: UIP AND THE RISK PREMIUM
+l_uah_usd    = l_uah_usd{+1} + (i_w - i_pol + prem_uip)/4 + res_l_uah_usd;
+dl_uah_usd   = 4*(l_uah_usd - l_uah_usd{-1});
+prem_uip     = 0.7*prem_uip{-1} + 0.3*ss_prem_uip + res_prem_uip;
+
+% FOREIGN SECTOR (simple AR processes)
+i_w          = 0.8*i_w{-1} + 0.2*ss_i_w + res_i_w;
+dl_cpiw      = 0.7*dl_cpiw{-1} + 0.3*ss_dl_cpiw + res_dl_cpiw;
+dl_cpiw      = 4*(l_cpiw - l_cpiw{-1});
+
+% REAL EXCHANGE RATE: trend (Balassa-Samuelson) and gap
+l_reer       = l_uah_usd + l_cpiw - l_cpi;
+dl_reer      = 4*(l_reer - l_reer{-1});
+dl_reer_tnd  = 0.8*dl_reer_tnd{-1} + 0.2*ss_dl_reer_tnd + res_dl_reer_tnd;
+dl_reer_tnd  = 4*(l_reer_tnd - l_reer_tnd{-1});
+l_reer       = l_reer_tnd + l_reer_gap;
+
+% FOOD BLOCK                                          % NEW
+dl_pfood     = 4*(l_pfood - l_pfood{-1});                                  % NEW: nominal price growth
+l_rfood      = l_pfood - l_cpiw;                                           % NEW: real price 
+l_rfood      = l_rfood_tnd + l_rfood_gap;                                  % NEW: split into trend and gap
+l_rfood_gap  = 0.7*l_rfood_gap{-1} + res_l_rfood_gap;                      % NEW: gap 
+dl_rfood_tnd = 0.8*dl_rfood_tnd{-1} + 0.2*ss_dl_rfood_tnd + res_dl_rfood_tnd;   % NEW: trend growth anchored in the long run
+dl_rfood_tnd = 4*(l_rfood_tnd - l_rfood_tnd{-1});                          % NEW: trend growth
+
+!measurement_variables
+L_GDP, L_CPI, I_POL, PREM_UIP, L_UAH_USD, L_CPIW, I_W
+L_PFOOD                                                                     % NEW
+
+!measurement_equations
+% Observe levels and rates, never gaps or trends: the filter splits them
+L_GDP     = l_gdp;
+L_CPI     = l_cpi;
+I_POL     = i_pol;
+PREM_UIP  = prem_uip;
+L_UAH_USD = l_uah_usd;
+L_CPIW    = l_cpiw;
+I_W       = i_w;
+L_PFOOD   = l_pfood;                                                        % NEW: nominal USD price is what the data has
