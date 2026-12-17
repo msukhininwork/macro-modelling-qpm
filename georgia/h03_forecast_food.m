@@ -17,7 +17,7 @@ h = f.mean;
 fc = simulate(m_food, h, rngF, 'prependInput', true);
 
 % (b) the Fed rate as assumed by the NBG 
-rngX = firstFore:qq(2027,4);
+rngX = firstFore:qq(2028,4);
 hb = h; hb.i_w(rngX) = 4;    % NBG report: Fed at 4% (Sept 2026)
 pl = Plan.forModel(m_food, rngF);
 pl = exogenize(pl, rngX, 'i_w');
