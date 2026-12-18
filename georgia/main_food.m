@@ -1,4 +1,4 @@
-%% Role 2: the whole food chain in one go
+%% the whole food chain in one go
 % Run main_georgia.m first. Runs everything in order.
 cd(fileparts(mfilename('fullpath')));
 run('h01_food_data.m');
